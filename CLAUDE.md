@@ -1,5 +1,7 @@
 # Asset Arena Wire
 
+Two Claudes work on this repo (David's and Maayan's). Read `docs/HANDOFF.md` at the start of every session, and add a short entry there before you finish. Make site changes on a branch and merge through a pull request so the two of you never overwrite each other.
+
 Sports business press release wire. Static site on GitHub Pages, built by `build.py` (stdlib only) from `releases/*.json` into `_site/` (gitignored). See README.md for the release format.
 
 Rules:
