@@ -4,10 +4,18 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Open items
 
+- [David's Claude] Partner offer drafts for 8 partners are saved as notes ("Asset Arena Wire partner offer: first look draft") on each person in Attio. Move them into David's Gmail drafts when he asks. Gabriel Oghughu and Yoni Frenkel go by LinkedIn. All 10 are in the Drive doc "12.4.26 Asset Arena Wire: Partner Outreach Drafts (first look)". Send before the public LinkedIn announcement on Sunday 12/6.
+- [David's Claude] Meeting follow-ups: David drafts these through you after each meeting. Mention the wire only where it fits (founding page for companies with news, partner page for media and communities). We'll refine the template from real examples, so note anything that worked here.
+- [Both] Founding member onboarding steps are in the Drive doc "12.4.26 Asset Arena Wire: Founding Member Onboarding". Tampa Bay Treasure (member #1) still needs its welcome email from David.
+
 - [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. The submit form now asks for a link to the release document; it arrives at the top of Notes as "Release document: <link>".
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
 
 ## Log
+
+### 2026-12-04, Maayan's Claude (afternoon)
+- Fixed a script error that stopped /submit/ and /partners/join/ from sending between about 9:20 and 9:50 Israel time. Both tested; a TEST row sits in the Partners tab for David to delete.
+- David turned on full email sharing in Attio, so both Claudes can read partner conversations.
 
 ### 2026-12-04, Maayan's Claude (partner form live)
 - David deployed Partners.gs. Its URL is now `partner_endpoint` in `config.json`, so /partners/join/ sign-ups land in the Partners tab of the submissions sheet and email David and Maayan.
