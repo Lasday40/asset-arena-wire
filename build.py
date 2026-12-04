@@ -592,7 +592,9 @@ def build_submit(cfg):
         <label>Category<select name="category" required><option value="">Choose one</option>{cat_opts}</select></label>
         <label>Dateline city<input name="dateline" placeholder="e.g. New York"></label>
         <label>Requested release date<input name="release_date" type="date"></label>
-        <label class="full">Release text<textarea name="body" rows="12" required placeholder="Paste the full release. Separate paragraphs with a blank line."></textarea></label>
+        <label class="full">Link to your release (recommended)<input name="release_link" id="release_link" type="url" placeholder="Google Doc, Dropbox or PDF link, or the release on your own site"></label>
+        <p class="hint full">A link keeps your formatting and the links inside your release. Please make sure anyone with the link can view it.</p>
+        <label class="full">Release text<textarea name="body" id="body" rows="12" placeholder="Or paste the full release here. Separate paragraphs with a blank line."></textarea></label>
         <div class="full upload">
           <label>Image (optional): logo, product shot or photo<input name="image_file" id="image_file" type="file" accept="image/jpeg,image/png,image/webp"></label>
           <p class="hint">JPG, PNG or WebP, up to 8 MB. Large photos are resized automatically. Landscape images look best.</p>
@@ -668,6 +670,9 @@ document.getElementById('image_clear').addEventListener('click', () => {{
 form.addEventListener('submit', async (e) => {{
   e.preventDefault();
   if (!form.reportValidity()) return;
+  const link = document.getElementById('release_link').value.trim();
+  const bodyText = document.getElementById('body').value.trim();
+  if (!link && !bodyText) {{ statusEl.textContent = 'Please add a link to your release or paste the release text.'; return; }}
   if (!ENDPOINT || ENDPOINT.indexOf('script.google.com') === -1) {{
     statusEl.textContent = 'Online submissions are temporarily unavailable. Please try again later.';
     return;
@@ -677,6 +682,12 @@ form.addEventListener('submit', async (e) => {{
   try {{
     const fd = new FormData(form);
     fd.delete('image_file');
+    fd.delete('release_link');
+    if (link) {{
+      // The sheet has no column for this yet, so it travels at the top of Notes and the body.
+      fd.set('notes', ('Release document: ' + link + '\n\n' + (fd.get('notes') || '')).trim());
+      if (!bodyText) fd.set('body', 'Release document: ' + link);
+    }}
     const body = new URLSearchParams(fd);
     if (image) {{ body.set('image_data', image.data); body.set('image_type', image.type); }}
     await fetch(ENDPOINT, {{ method: 'POST', mode: 'no-cors', body }});
