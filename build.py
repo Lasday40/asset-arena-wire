@@ -887,7 +887,7 @@ def build_partners_page(cfg):
         partner_block = f'<ul class="partner-list">{plist}</ul>'
     else:
         partner_block = '<p class="muted">Our first partners are joining this month. Join now and you\'ll be listed here from the start.</p>'
-    mail = f'mailto:{cfg["contact_email"]}?subject=Asset%20Arena%20Wire%20partner&body=Categories%3A%20%0AFormat%20(RSS%2C%20weekly%20section%20or%20pick%20and%20post)%3A%20'
+    mail = f"{rel}partners/join/index.html"
     body = f"""
 <section class="hero">
   <div class="wrap">
@@ -929,10 +929,93 @@ def build_partners_page(cfg):
 </section>
 
 <section class="cta-band">
-  <div class="wrap"><h2>Join the partner network</h2><a class="btn btn-accent" href="{esc(mail)}">Reply with your categories and format</a></div>
+  <div class="wrap"><h2>Join the partner network</h2><a class="btn btn-accent" href="{esc(mail)}">Join as a partner</a></div>
 </section>"""
     return page(cfg, title="Become a partner", description="Free, ready-made sports business news for your newsletter or community, filtered to your categories.",
                 rel=rel, body=body, path="partners/")
+
+
+def build_partner_join(cfg):
+    rel = "../../"
+    endpoint = json.dumps(cfg.get("partner_endpoint", ""))
+    mail_to = json.dumps(cfg["contact_email"])
+    cats = "".join(
+        f'<label class="check"><input type="checkbox" name="cat" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in cfg["categories"]
+    )
+    body = f"""
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow dark">Partner network</p>
+    <h1 class="page-title">Join as a partner</h1>
+    <p class="section-intro">Free, no contract. Tell us about your audience and how you'd like the news, and we'll send your feed link or first section within the week.</p>
+    <form id="partner-form" novalidate>
+      <h2 class="form-h">You</h2>
+      <div class="grid">
+        <label>Your name<input name="name" required autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      </div>
+      <h2 class="form-h">Your publication or community</h2>
+      <div class="grid">
+        <label>Name<input name="publication" required></label>
+        <label>Link<input name="link" type="url" placeholder="https://"></label>
+        <label>Type<select name="type" required><option value="">Choose one</option><option>Newsletter</option><option>Community</option><option>Podcast</option><option>Website or blog</option><option>Other</option></select></label>
+        <label>Rough audience size<select name="audience"><option value="">Choose one</option><option>Under 1,000</option><option>1,000 to 5,000</option><option>5,000 to 25,000</option><option>25,000 to 100,000</option><option>100,000+</option></select></label>
+      </div>
+      <h2 class="form-h">What your readers want</h2>
+      <fieldset class="checks"><legend class="sr">Categories</legend>{cats}</fieldset>
+      <div class="grid" style="margin-top:16px">
+        <label class="full">Sport focus (optional)<input name="sport" placeholder="e.g. basketball, golf, women's sports. Leave blank for all sports."></label>
+        <label class="full">How should it reach you?<select name="format" required><option value="">Choose one</option><option>RSS feed</option><option>Weekly email section</option><option>Pick and post</option><option>Not sure yet</option></select></label>
+        <label class="full">Anything else we should know? (optional)<textarea name="notes" rows="3"></textarea></label>
+        <label class="hp" aria-hidden="true">Leave blank<input name="company_url" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <div class="submit-row">
+        <button class="btn btn-accent" id="cta" type="submit">Join the partner network</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </form>
+    <div class="thanks" id="thanks" hidden>
+      <h2>Thanks for joining!</h2>
+      <p>We'll be in touch within the week with your feed link or first section.</p>
+    </div>
+  </div>
+</section>
+<script>
+const ENDPOINT = {endpoint};
+const MAIL_TO = {mail_to};
+const form = document.getElementById('partner-form');
+const statusEl = document.getElementById('status');
+const cta = document.getElementById('cta');
+form.addEventListener('submit', async (e) => {{
+  e.preventDefault();
+  if (!form.reportValidity()) return;
+  const fd = new FormData(form);
+  const cats = fd.getAll('cat');
+  if (!cats.length) {{ statusEl.textContent = 'Please pick at least one category.'; return; }}
+  fd.delete('cat'); fd.set('categories', cats.join(', '));
+  if (!ENDPOINT || ENDPOINT.indexOf('script.google.com') === -1) {{
+    const lines = ['Name: ' + fd.get('name'), 'Email: ' + fd.get('email'), 'Publication: ' + fd.get('publication') + ' ' + fd.get('link'),
+      'Type: ' + fd.get('type'), 'Audience: ' + fd.get('audience'), 'Categories: ' + fd.get('categories'),
+      'Sport focus: ' + (fd.get('sport') || 'any'), 'Format: ' + fd.get('format'), '', fd.get('notes') || ''];
+    location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent('Asset Arena Wire partner: ' + fd.get('publication')) + '&body=' + encodeURIComponent(lines.join('\n'));
+    statusEl.textContent = 'Your email app should open with everything filled in. Just hit send.';
+    return;
+  }}
+  cta.disabled = true;
+  statusEl.textContent = 'Sending...';
+  try {{
+    await fetch(ENDPOINT, {{ method: 'POST', mode: 'no-cors', body: new URLSearchParams(fd) }});
+    form.hidden = true;
+    document.getElementById('thanks').hidden = false;
+    window.scrollTo({{ top: 0, behavior: 'smooth' }});
+  }} catch (err) {{
+    statusEl.textContent = 'Something went wrong. Please try again.';
+    cta.disabled = false;
+  }}
+}});
+</script>"""
+    return page(cfg, title="Join as a partner", description="Join the Asset Arena Wire partner network. Free sports business news for your readers, filtered to your categories.",
+                rel=rel, body=body, path="partners/join/")
 
 
 def load_terms():
@@ -976,7 +1059,7 @@ def build_sitemap(cfg, releases):
     base = cfg["base_url"].rstrip("/")
     pub = [r for r in releases if r["status"] == "published"]
     latest = max((r["date"] for r in pub), default=None)
-    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/founding/", None), (f"{base}/partners/", None)]
+    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/founding/", None), (f"{base}/partners/", None), (f"{base}/partners/join/", None)]
     for c in cfg["categories"]:
         urls.append((f"{base}/category/{slugify(c)}/", max((r["date"] for r in pub if r["category"] == c), default=None)))
     urls += [(f"{base}/news/{r['slug']}/", r.get("updated") or r["date"]) for r in pub]
@@ -1037,6 +1120,7 @@ def main(argv):
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
     write(OUT / "partners" / "index.html", build_partners_page(cfg))
+    write(OUT / "partners" / "join" / "index.html", build_partner_join(cfg))
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))
     write(OUT / "news-sitemap.xml", build_news_sitemap(cfg, releases))
     base = cfg["base_url"].rstrip("/")
