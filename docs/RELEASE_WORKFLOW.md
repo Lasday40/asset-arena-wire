@@ -26,7 +26,7 @@ Email the media contact from the wire inbox (or David's), with the preview link:
 Set the sheet Status to "Approved" only once they say yes.
 
 ## 4. Publish
-1. Founding members publish on approval. Single releases ($199) publish once paid.
+1. Founding members publish on approval. Single releases ($199) publish once paid: with the approval, send the single release payment link (`single_release_checkout_url` in `config.json`, https://buy.stripe.com/9B68wO21heWzavx6Oj7g404) and ask them to enter the release headline at checkout. Payments land in Maayan's Stripe as "Asset Arena Wire Single Release". Check Stripe for the payment before publishing.
 2. In the release file, set `status` to `published` and `date` to the publish date. Keep the slug.
 3. Commit on a branch, open a pull request "Publish: <headline>", merge. The deploy takes about a minute.
 4. Check the live page at `https://assetarenawire.com/news/<slug>/`.

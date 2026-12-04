@@ -414,7 +414,7 @@ def build_home(cfg, releases, posts=()):
     <ol class="steps">
       <li><span class="n">01</span><h3>Submit</h3><p>Send your release through the form. No payment, no account.</p></li>
       <li><span class="n">02</span><h3>Review</h3><p>We check every release for accuracy, clarity and fit with the sports business audience.</p></li>
-      <li><span class="n">03</span><h3>Approve and pay</h3><p>Once approved, you get an invoice. Your release is scheduled when it is paid.</p></li>
+      <li><span class="n">03</span><h3>Approve and pay</h3><p>Approve your private preview, then pay securely by card. Your release goes live as soon as it is paid.</p></li>
       <li><span class="n">04</span><h3>Publish</h3><p>Your release goes live with a permanent page, category placement and RSS distribution.</p></li>
     </ol>
   </div>
@@ -572,7 +572,7 @@ def build_submit(cfg):
   <div class="wrap narrow">
     <p class="eyebrow dark">Submit a release</p>
     <h1 class="page-title">Send us your announcement</h1>
-    <p class="section-intro">Nothing is charged now. We review every submission and reply within two business days. If approved, you receive an invoice and your release is scheduled once it is paid.</p>
+    <p class="section-intro">Nothing is charged now. We review every submission and reply within two business days. If approved, you get a private preview to sign off and a secure payment link, and your release goes live once it is paid.</p>
     <form id="submit-form" novalidate>
       <fieldset class="plans-pick"><legend>Plan</legend>{plan_opts}</fieldset>
 
