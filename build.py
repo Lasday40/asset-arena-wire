@@ -318,6 +318,15 @@ def spots_left(cfg):
     return max(0, f.get("spots_total", 15) - f.get("spots_taken", 0))
 
 
+def spots_label(cfg):
+    """Show the live count only once spots are scarce; before that, just the limit."""
+    f = cfg.get("founding", {})
+    left, total = spots_left(cfg), f.get("spots_total", 15)
+    if left <= f.get("show_count_at", total):
+        return f"{left} of {total} spots left"
+    return f"Limited to {total} founding members"
+
+
 def plans_html(cfg, rel):
     cards = []
     regular = cfg.get("founding", {}).get("regular_price")
@@ -330,7 +339,7 @@ def plans_html(cfg, rel):
         if founding:
             if regular:
                 extra += f'<p class="plan-regular">Regular unlimited plan: <s>{esc(regular)} per year</s></p>'
-            extra += f'<p class="plan-spots">{spots_left(cfg)} of {cfg.get("founding", {}).get("spots_total", 15)} spots left</p>'
+            extra += f'<p class="plan-spots">{esc(spots_label(cfg))}</p>'
             cta = f'<a class="btn btn-accent" href="{rel}founding/index.html">Become a Founding Member</a>'
         else:
             cta = f'<a class="btn btn-ghost" href="{rel}submit/index.html?plan={p["id"]}">Submit a release</a>'
@@ -813,7 +822,7 @@ def build_founding_page(cfg):
     <h1>Become a Founding Member</h1>
     <p class="lede">Asset Arena Wire publishes press releases from across the sports business world: funding rounds, deals, partnerships, launches, new venues, NIL, youth sports and events. We're opening {total} founding memberships for companies with a steady flow of news.</p>
     <div class="ctas">{cta}</div>
-    <p class="hero-note">{esc(price)} a year, locked in. {left} of {total} spots left.</p>
+    <p class="hero-note">{esc(price)} a year, locked in. {esc(spots_label(cfg))}.</p>
   </div>
 </section>
 
@@ -835,13 +844,13 @@ def build_founding_page(cfg):
       <p class="plan-badge">Founding rate</p>
       <p class="plan-price"><span>{esc(price)}</span> per year</p>
       <p class="plan-regular">Regular unlimited plan: <s>{esc(regular)} per year</s></p>
-      <p class="plan-spots">{left} of {total} spots left</p>
+      <p class="plan-spots">{esc(spots_label(cfg))}</p>
       {cta}
       <p class="fine-print">Secure checkout by Stripe. Questions? <a href="mailto:{esc(cfg["contact_email"])}">{esc(cfg["contact_email"])}</a></p>
     </div>
   </div>
 </section>"""
-    return page(cfg, title="Become a Founding Member", description=f"Unlimited sports business press releases for a year at the founding rate. {left} of {total} spots left.",
+    return page(cfg, title="Become a Founding Member", description=f"Unlimited sports business press releases for a year at the founding rate. {spots_label(cfg)}.",
                 rel=rel, body=body, path="founding/")
 
 
