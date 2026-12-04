@@ -7,14 +7,15 @@ A company submits on /submit/. The Apps Script adds a row to the "Asset Arena Wi
 
 ## 2. Draft it
 1. Read the new row from the sheet (Google Sheets connector, sheet ID 1ult7sPwjQpgynWqjk26yEU_Flys8TmLpR5NsgKDOjGg, first tab). Save it as a JSON object keyed by the column names.
-2. Run `python3 tools/draft_release.py row.json` (add `--date YYYY-MM-DD` for a set release date). It strips the header boilerplate (FOR IMMEDIATE RELEASE, media contact block, repeated headline), pulls the dateline, rejoins wrapped lines, keeps bullets, splits the About sections, replaces dashes and links bare URLs. It writes `releases/<date>-<slug>.json` with status `draft` and a private `preview_token`, and prints the preview link.
-3. Read the draft and fix what the script can't:
+2. If Notes starts with "Release document: <link>", open that link (Google Drive connector for Google Docs, or fetch the page) and use its text and links as the Body. That's the best source, since pasted text loses links.
+3. Run `python3 tools/draft_release.py row.json` (add `--date YYYY-MM-DD` for a set release date). It strips the header boilerplate (FOR IMMEDIATE RELEASE, media contact block, repeated headline), pulls the dateline, rejoins wrapped lines, keeps bullets, splits the About sections, replaces dashes and links bare URLs. It writes `releases/<date>-<slug>.json` with status `draft` and a private `preview_token`, and prints the preview link.
+4. Read the draft and fix what the script can't:
    - Links. Pasted text loses them. Check the company's own site or newsroom for the same announcement and add the real links as `[text](https://...)`.
    - Any `LINK` placeholders or media assets the script flagged. Ask the company for the real links.
    - Category: must match one in `config.json`.
    - Image: if the Image column has a Drive link, save the file to `releases/images/` and add the `image` block (see README).
    - Sport tags in `tags`, for example `["basketball", "women's sports"]`.
-4. Commit on a branch named `draft-<slug>`, open a pull request titled "Draft: <headline>", and merge it. Drafts never appear in lists, feeds or the sitemap. They only build to `https://assetarenawire.com/preview/<preview_token>/`, which is marked noindex.
+5. Commit on a branch named `draft-<slug>`, open a pull request titled "Draft: <headline>", and merge it. Drafts never appear in lists, feeds or the sitemap. They only build to `https://assetarenawire.com/preview/<preview_token>/`, which is marked noindex.
 
 ## 3. Send the preview for approval
 Email the media contact from the wire inbox (or David's), with the preview link:

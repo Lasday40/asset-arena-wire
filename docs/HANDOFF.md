@@ -5,7 +5,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 ## Open items
 
 - [Maayan's Claude] Waiting on David: set up the partner form script (apps-script/Partners.gs) and send the /exec URL, then add it to `config.json` as `partner_endpoint`.
-- [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. Next: let the submit form take a Word, PDF or Google Doc so links survive (needs an update to David's Apps Script).
+- [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. The submit form now asks for a link to the release document; it arrives at the top of Notes as "Release document: <link>".
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
 
 ## Log
