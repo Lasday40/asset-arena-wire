@@ -34,6 +34,8 @@ LINKEDIN_RE = re.compile(r"^https://(www\.)?linkedin\.com/")
 REQUIRED = ["slug", "status", "date", "category", "organization", "headline", "body", "contact"]
 STATUSES = {"published", "draft"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PREVIEW_RE = re.compile(r"^[a-z0-9]{16,64}$")
+PREVIEWS = []  # drafts with a preview_token, built to unlisted /preview/<token>/ pages
 BANNED_DASHES = ("\u2013", "\u2014")  # en dash, em dash: house style forbids both
 
 
@@ -126,6 +128,11 @@ def load_releases(cfg, include_drafts):
             if any(ch in s for ch in BANNED_DASHES):
                 errors.append(f"{name}: contains an em or en dash; use a comma, colon or hyphen")
                 break
+        token = r.get("preview_token")
+        if token is not None and not PREVIEW_RE.match(str(token)):
+            errors.append(f"{name}: preview_token must be 16 to 64 lowercase letters or digits")
+        if r["status"] == "draft" and token:
+            PREVIEWS.append(r)
         if r["status"] == "published" or include_drafts:
             releases.append(r)
     releases.sort(key=lambda r: (r["_date"], r["headline"]), reverse=True)
@@ -439,7 +446,7 @@ def build_home(cfg, releases, posts=()):
     return page(cfg, title=cfg["site_name"], description=cfg["description"], rel=rel, body=body, path="")
 
 
-def build_release(cfg, r):
+def build_release(cfg, r, preview=False):
     rel = "../../"
     abouts = "".join(
         f'<h3>About {esc(a.get("name", ""))}</h3><p>{inline(a.get("text", ""))}</p>'
@@ -460,7 +467,8 @@ def build_release(cfg, r):
     org_html = f'<a href="{esc(org["url"])}" target="_blank" rel="noopener">{esc(org["name"])}</a>' if org.get("url") else esc(org["name"])
     tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in r.get("tags", []))
     badge = '<span class="fm">Founding Member</span>' if r.get("founding_member") else ""
-    draft = '<p class="draft-banner">Draft preview. Not published.</p>' if r["status"] == "draft" else ""
+    draft = ('<p class="draft-banner">Draft preview for your approval. This page is private and not published yet. '
+             'Reply to the email you received with any changes, or reply "Approved" to publish.</p>') if r["status"] == "draft" else ""
     sub = f'<p class="subhead">{inline(r["subheadline"])}</p>' if r.get("subheadline") else ""
     img = r.get("image")
     figure = ""
@@ -514,6 +522,10 @@ def build_release(cfg, r):
 </section>
 """
     desc = r.get("subheadline") or r["body"][0][:200]
+    if preview:
+        return page(cfg, title=r["headline"], description=desc, rel=rel, body=body,
+                    path=f"preview/{r['preview_token']}/", og_type="article",
+                    extra_head='<meta name="robots" content="noindex, nofollow">', og_image=og_image)
     return page(cfg, title=r["headline"], description=desc, rel=rel, body=body,
                 path=f"news/{r['slug']}/", og_type="article", extra_head=extra, og_image=og_image)
 
@@ -1106,6 +1118,8 @@ def main(argv):
     write(OUT / "index.html", build_home(cfg, releases, posts))
     for r in releases:
         write(OUT / "news" / r["slug"] / "index.html", build_release(cfg, r))
+    for r in PREVIEWS:
+        write(OUT / "preview" / r["preview_token"] / "index.html", build_release(cfg, r, preview=True))
     for c in cfg["categories"]:
         write(OUT / "category" / slugify(c) / "index.html", build_category(cfg, c, releases, posts))
         write(OUT / "category" / slugify(c) / "feed.xml", build_feed(
@@ -1124,9 +1138,9 @@ def main(argv):
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))
     write(OUT / "news-sitemap.xml", build_news_sitemap(cfg, releases))
     base = cfg["base_url"].rstrip("/")
-    write(OUT / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\nSitemap: {base}/news-sitemap.xml\n")
+    write(OUT / "robots.txt", f"User-agent: *\nAllow: /\nDisallow: /preview/\nSitemap: {base}/sitemap.xml\nSitemap: {base}/news-sitemap.xml\n")
 
-    print(f"Built {len(releases)} release(s) and {len(posts)} post(s) into {OUT.relative_to(ROOT)}/")
+    print(f"Built {len(releases)} release(s), {len(PREVIEWS)} preview(s) and {len(posts)} post(s) into {OUT.relative_to(ROOT)}/")
     return 0
 
 

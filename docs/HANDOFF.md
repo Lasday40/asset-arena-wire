@@ -5,10 +5,15 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 ## Open items
 
 - [Maayan's Claude] Waiting on David: set up the partner form script (apps-script/Partners.gs) and send the /exec URL, then add it to `config.json` as `partner_endpoint`.
-- [Both] Fix the release workflow: form submissions lose links and formatting, and publishing still needs a manual JSON step. Plan coming from Maayan's Claude.
+- [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. Next: let the submit form take a Word, PDF or Google Doc so links survive (needs an update to David's Apps Script).
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
 
 ## Log
+
+### 2026-12-04, Maayan's Claude (release workflow)
+- Drafts with a `preview_token` now build to a private, noindex page at /preview/<token>/ so the company can approve before publishing. Drafts stay out of lists, feeds and the sitemap.
+- Added `tools/draft_release.py`, which turns a sheet row into a clean draft (tested on the Zoomifier and Tampa Bay submissions).
+- Wrote `docs/RELEASE_WORKFLOW.md` with the full submit, draft, approve, publish steps.
 
 ### 2026-12-04, Maayan's Claude
 - Added /founding/ (Stripe checkout, spots counter), /partners/, /partners/join/ (partner form) and /terms/. Pricing cards link to the founding page.

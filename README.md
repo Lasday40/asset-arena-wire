@@ -9,6 +9,8 @@ The press release wire built for sports business. A static site on GitHub Pages,
 3. Once paid, he selects the row and uses **Asset Arena Wire > Generate release JSON for selected row** in the Sheet, then saves the output as `releases/YYYY-MM-DD-slug.json`.
 4. Pushing to `main` runs `.github/workflows/deploy.yml`, which validates every release, builds the site into `_site/` and deploys it to Pages.
 
+Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.md`.
+
 ## Repo layout
 
 | Path | What it is |
