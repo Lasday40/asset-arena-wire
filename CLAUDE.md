@@ -6,7 +6,7 @@ Sports business press release wire. Static site on GitHub Pages, built by `build
 
 Rules:
 - Never use em dashes or en dashes in any copy, code comments or release text. The build rejects them in releases.
-- Pricing: $199 per release, paid after approval. Founding Member is $1,200 per year (regular unlimited plan $2,400), paid upfront through the Stripe link in `config.json` under `founding`. Pricing copy lives in `config.json`.
+- Pricing: $199 per release, paid after the company approves its preview, through the Stripe link in `config.json` (`single_release_checkout_url`). Founding Member is $1,200 per year (regular unlimited plan $2,400), paid upfront through the Stripe link in `config.json` under `founding`. Pricing copy lives in `config.json`.
 - When a founding member pays, raise `founding.spots_taken` in `config.json` so the spots counter stays right. The live count only shows once spots left drop to `founding.show_count_at`. Founding terms live in `terms.json`.
 - Keep the build dependency free. Run `python3 build.py --check` and `python3 build.py` before committing.
 - Never publish a release that was not submitted and approved by the named organization.

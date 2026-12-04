@@ -5,7 +5,7 @@ The press release wire built for sports business. A static site on GitHub Pages,
 ## How it works
 
 1. A company submits a release on `/submit/`. The form posts to a Google Apps Script web app, which appends a row (status `Pending`) to the submissions Sheet and emails David.
-2. David reviews the row. If approved, he invoices ($199 per release, or $1,200 per year for a Founding Member).
+2. Claude drafts the release and David sends the company a private preview. Once they approve, single releases pay $199 through the Stripe link in config.json. Founding Members have already paid. See docs/RELEASE_WORKFLOW.md.
 3. Once paid, he selects the row and uses **Asset Arena Wire > Generate release JSON for selected row** in the Sheet, then saves the output as `releases/YYYY-MM-DD-slug.json`.
 4. Pushing to `main` runs `.github/workflows/deploy.yml`, which validates every release, builds the site into `_site/` and deploys it to Pages.
 
