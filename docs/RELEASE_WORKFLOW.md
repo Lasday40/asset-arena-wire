@@ -1,0 +1,36 @@
+# Release workflow
+
+How a submission becomes a published release. Either Claude can run it when asked to "draft the new submissions" or "publish the approved releases".
+
+## 1. Submission comes in
+A company submits on /submit/. The Apps Script adds a row to the "Asset Arena Wire Submissions" sheet (Status: Pending) and emails David.
+
+## 2. Draft it
+1. Read the new row from the sheet (Google Sheets connector, sheet ID 1ult7sPwjQpgynWqjk26yEU_Flys8TmLpR5NsgKDOjGg, first tab). Save it as a JSON object keyed by the column names.
+2. Run `python3 tools/draft_release.py row.json` (add `--date YYYY-MM-DD` for a set release date). It strips the header boilerplate (FOR IMMEDIATE RELEASE, media contact block, repeated headline), pulls the dateline, rejoins wrapped lines, keeps bullets, splits the About sections, replaces dashes and links bare URLs. It writes `releases/<date>-<slug>.json` with status `draft` and a private `preview_token`, and prints the preview link.
+3. Read the draft and fix what the script can't:
+   - Links. Pasted text loses them. Check the company's own site or newsroom for the same announcement and add the real links as `[text](https://...)`.
+   - Any `LINK` placeholders or media assets the script flagged. Ask the company for the real links.
+   - Category: must match one in `config.json`.
+   - Image: if the Image column has a Drive link, save the file to `releases/images/` and add the `image` block (see README).
+   - Sport tags in `tags`, for example `["basketball", "women's sports"]`.
+4. Commit on a branch named `draft-<slug>`, open a pull request titled "Draft: <headline>", and merge it. Drafts never appear in lists, feeds or the sitemap. They only build to `https://assetarenawire.com/preview/<preview_token>/`, which is marked noindex.
+
+## 3. Send the preview for approval
+Email the media contact from the wire inbox (or David's), with the preview link:
+
+> Hi [name], your release is ready for review: [preview link]
+> Reply "Approved" and it goes live, or send any changes and we'll update it. It goes out to our category feeds and partner newsletters as soon as it's published.
+
+Set the sheet Status to "Approved" only once they say yes.
+
+## 4. Publish
+1. Founding members publish on approval. Single releases ($199) publish once paid.
+2. In the release file, set `status` to `published` and `date` to the publish date. Keep the slug.
+3. Commit on a branch, open a pull request "Publish: <headline>", merge. The deploy takes about a minute.
+4. Check the live page at `https://assetarenawire.com/news/<slug>/`.
+5. Update the sheet row: Status "Published", Published URL, Paid on (if paid).
+6. Send the company the live link, the category feed it went into, and a note that partners can pick it up.
+
+## 5. Log it
+Add a line to `docs/HANDOFF.md`: what was drafted, sent for approval or published.

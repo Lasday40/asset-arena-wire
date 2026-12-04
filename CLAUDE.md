@@ -10,3 +10,4 @@ Rules:
 - When a founding member pays, raise `founding.spots_taken` in `config.json` so the spots counter stays right. The live count only shows once spots left drop to `founding.show_count_at`. Founding terms live in `terms.json`.
 - Keep the build dependency free. Run `python3 build.py --check` and `python3 build.py` before committing.
 - Never publish a release that was not submitted and approved by the named organization.
+- Releases follow `docs/RELEASE_WORKFLOW.md`: draft with `tools/draft_release.py`, send the private preview link for approval, then publish.
