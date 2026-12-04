@@ -241,6 +241,7 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
       <a href="{rel}index.html#latest">Latest</a>
       <a href="{rel}index.html#categories">Categories</a>
       <a href="{rel}index.html#pricing">Pricing</a>
+      <a href="{rel}partners/index.html">Partners</a>
       <a href="{esc(subscribe_url(cfg))}" target="_blank" rel="noopener">Newsletter</a>
       <a class="btn btn-accent" href="{rel}submit/index.html">Submit a release</a>
     </nav>
@@ -256,9 +257,12 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
       <p class="muted">{esc(cfg['tagline'])}</p>
     </div>
     <div class="foot-links">
+      <a href="{rel}founding/index.html">Founding Membership</a>
+      <a href="{rel}partners/index.html">Become a partner</a>
       <a href="{rel}feeds/index.html">RSS feeds and syndication</a>
       <a href="{rel}submit/index.html">Submit a release</a>
       <a href="{esc(subscribe_url(cfg))}" target="_blank" rel="noopener">Subscribe to the newsletter</a>
+      <a href="{rel}terms/index.html">Founding Membership terms</a>
     </div>
   </div>
   <div class="wrap fine">Releases are supplied by the organizations named in them and reviewed before publishing. &copy; {date.today().year} Asset Arena.</div>
@@ -309,17 +313,33 @@ def newsletter_band(cfg):
 </section>"""
 
 
+def spots_left(cfg):
+    f = cfg.get("founding", {})
+    return max(0, f.get("spots_total", 15) - f.get("spots_taken", 0))
+
+
 def plans_html(cfg, rel):
     cards = []
+    regular = cfg.get("founding", {}).get("regular_price")
     for p in cfg["plans"]:
         feats = "".join(f"<li>{esc(f)}</li>" for f in p["features"])
         badge = f'<p class="plan-badge">{esc(p["badge"])}</p>' if p.get("badge") else ""
-        cls = "plan plan-featured" if p["id"] == "founding" else "plan"
+        founding = p["id"] == "founding"
+        cls = "plan plan-featured" if founding else "plan"
+        extra = ""
+        if founding:
+            if regular:
+                extra += f'<p class="plan-regular">Regular unlimited plan: <s>{esc(regular)} per year</s></p>'
+            extra += f'<p class="plan-spots">{spots_left(cfg)} of {cfg.get("founding", {}).get("spots_total", 15)} spots left</p>'
+            cta = f'<a class="btn btn-accent" href="{rel}founding/index.html">Become a Founding Member</a>'
+        else:
+            cta = f'<a class="btn btn-ghost" href="{rel}submit/index.html?plan={p["id"]}">Submit a release</a>'
         cards.append(f"""<div class="{cls}">
   {badge}<h3>{esc(p['name'])}</h3>
   <p class="plan-price"><span>{esc(p['price'])}</span> {esc(p['per'])}</p>
+  {extra}
   <ul>{feats}</ul>
-  <a class="btn {'btn-accent' if p['id'] == 'founding' else 'btn-ghost'}" href="{rel}submit/index.html?plan={p['id']}">{'Apply as a Founding Member' if p['id'] == 'founding' else 'Submit a release'}</a>
+  {cta}
 </div>""")
     return '<div class="plans">' + "\n".join(cards) + "</div>"
 
@@ -350,7 +370,7 @@ def build_home(cfg, releases, posts=()):
   <div class="wrap">
     <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Sports business newswire</p>
     <h1>The press release wire built for sports business.</h1>
-    <p class="lede">Announce funding rounds, partnerships, launches and deals to the investors, operators, media and partners who follow the industry. Every release is reviewed. You pay only after approval.</p>
+    <p class="lede">Announce funding rounds, partnerships, launches and deals to the investors, operators, media and partners who follow the industry. Every release is reviewed before it goes out.</p>
     <div class="ctas">
       <a class="btn btn-accent" href="submit/index.html">Submit a release</a>
       <a class="btn btn-ghost-dark" href="#pricing">See pricing</a>
@@ -389,7 +409,7 @@ def build_home(cfg, releases, posts=()):
 <section class="section alt" id="pricing">
   <div class="wrap">
     <div class="section-head"><h2>Pricing</h2></div>
-    <p class="section-intro">Simple pricing. Nothing is charged until your release or membership is approved.</p>
+    <p class="section-intro">Single releases are paid only after approval. Founding Members lock in the founding rate for unlimited releases.</p>
     {plans_html(cfg, rel)}
   </div>
 </section>
@@ -760,11 +780,194 @@ def build_feeds_page(cfg):
                 rel=rel, body=body, path="feeds/")
 
 
+def build_founding_page(cfg):
+    rel = "../"
+    f = cfg.get("founding", {})
+    left, total = spots_left(cfg), f.get("spots_total", 15)
+    checkout = f.get("checkout_url") or f"{rel}submit/index.html?plan=founding"
+    price = next((p["price"] for p in cfg["plans"] if p["id"] == "founding"), "$1,200")
+    regular = f.get("regular_price", "")
+    open_ = left > 0
+    cta = (f'<a class="btn btn-accent btn-lg" href="{esc(checkout)}" target="_blank" rel="noopener">Claim a founding spot</a>'
+           if open_ else f'<a class="btn btn-accent btn-lg" href="mailto:{esc(cfg["contact_email"])}?subject=Asset%20Arena%20Wire%20membership">Join the waitlist</a>')
+    feats = [
+        ("Unlimited releases for a year", "One membership covers all of your company's news. You never pay per release."),
+        ("Real distribution", "A permanent page on the wire, an offer to every partner newsletter and community in your category, our reporter list and David's LinkedIn."),
+        ("A report after every release", "Where it ran, with opens and clicks."),
+        ("Founding Member badge", "On every release, plus priority review and your price locked in for as long as you stay."),
+    ]
+    feat_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in feats)
+    notes = [
+        "One membership covers one company. Fund, portfolio or several companies? Email us for custom pricing.",
+        "Every release is reviewed before it goes out, and we can decline any release.",
+        "Each partner chooses which releases run in its section.",
+        "Announcing a raise that's still open? Just confirm your raise allows a public announcement.",
+        "We never promise search rankings or news coverage, only the distribution we can name.",
+        "Full refund within 14 days if nothing has been published yet.",
+    ]
+    note_html = "".join(f"<li>{esc(n)}</li>" for n in notes)
+    body = f"""
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>{total} founding spots</p>
+    <h1>Become a Founding Member</h1>
+    <p class="lede">Asset Arena Wire publishes press releases from across the sports business world: funding rounds, deals, partnerships, launches, new venues, NIL, youth sports and events. We're opening {total} founding memberships for companies with a steady flow of news.</p>
+    <div class="ctas">{cta}</div>
+    <p class="hero-note">{esc(price)} a year, locked in. {left} of {total} spots left.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>What you get</h2></div>
+    <div class="features">{feat_html}</div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap founding-grid">
+    <div>
+      <h2 class="form-h">Good to know</h2>
+      <ul class="notes">{note_html}</ul>
+      <p class="muted">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>.</p>
+    </div>
+    <div class="plan plan-featured price-card">
+      <p class="plan-badge">Founding rate</p>
+      <p class="plan-price"><span>{esc(price)}</span> per year</p>
+      <p class="plan-regular">Regular unlimited plan: <s>{esc(regular)} per year</s></p>
+      <p class="plan-spots">{left} of {total} spots left</p>
+      {cta}
+      <p class="fine-print">Secure checkout by Stripe. Questions? <a href="mailto:{esc(cfg["contact_email"])}">{esc(cfg["contact_email"])}</a></p>
+    </div>
+  </div>
+</section>"""
+    return page(cfg, title="Become a Founding Member", description=f"Unlimited sports business press releases for a year at the founding rate. {left} of {total} spots left.",
+                rel=rel, body=body, path="founding/")
+
+
+def build_partners_page(cfg):
+    rel = "../"
+    base = cfg["base_url"].rstrip("/")
+    feats = [
+        ("A ready-made news section", "Fresh sports business news for your readers, without sourcing it."),
+        ("Only what fits your audience", "Pick your categories. Cover one sport? We'll set up a feed for just that sport."),
+        ("Story leads", "Any release can become a story you write up in your own words."),
+        ("Your name on the wire", "Every partner is listed on this page, with a link."),
+    ]
+    feat_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in feats)
+    cats = "".join(f'<a class="chip" href="{rel}category/{slugify(c)}/index.html">{esc(c)}</a>' for c in cfg["categories"])
+    formats = [
+        ("RSS feed", "Your own feed link, filtered to your categories. Works with beehiiv (Pro), Mailchimp, Kit and WordPress."),
+        ("Weekly email section", "A short, paste-ready block of the week's releases. Works anywhere, including Substack."),
+        ("Pick and post", "Browse the releases and share the ones you like on your site, community or socials."),
+    ]
+    fmt_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in formats)
+    rules = [
+        "Every item is labeled as a press release.",
+        "Keep the text, media contact and link back.",
+        "Skip any release, any time, for any reason.",
+        "No cost, no minimums, no contract.",
+    ]
+    rules_html = "".join(f"<li>{esc(r)}</li>" for r in rules)
+    partners = cfg.get("partners", [])
+    if partners:
+        plist = "".join(
+            f'<li><a href="{esc(p["url"])}" target="_blank" rel="noopener"><b>{esc(p["name"])}</b></a>'
+            + (f'<br><span class="muted">{esc(p.get("description", ""))}</span>' if p.get("description") else "")
+            + "</li>" for p in partners)
+        partner_block = f'<ul class="partner-list">{plist}</ul>'
+    else:
+        partner_block = '<p class="muted">Our first partners are joining this month. Join now and you\'ll be listed here from the start.</p>'
+    mail = f'mailto:{cfg["contact_email"]}?subject=Asset%20Arena%20Wire%20partner&body=Categories%3A%20%0AFormat%20(RSS%2C%20weekly%20section%20or%20pick%20and%20post)%3A%20'
+    body = f"""
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Free for partners</p>
+    <h1>Become an Asset Arena Wire Partner</h1>
+    <p class="lede">A ready-made section of sports business news for your readers. It's free, it takes no work on your end, and you only get the news that fits your audience.</p>
+    <div class="ctas"><a class="btn btn-accent btn-lg" href="{esc(mail)}">Become a partner</a><a class="btn btn-ghost-dark" href="{rel}feeds/index.html">See the feeds</a></div>
+    <p class="hero-note">Free, no contract.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>What you get</h2></div>
+    <div class="features">{feat_html}</div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Pick your categories</h2></div>
+    <div class="chips">{cats}</div>
+    <div class="section-head" style="margin-top:40px"><h2>How it reaches you</h2></div>
+    <div class="features">{fmt_html}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap founding-grid">
+    <div>
+      <h2 class="form-h">The ground rules</h2>
+      <ul class="notes">{rules_html}</ul>
+    </div>
+    <div>
+      <h2 class="form-h">Our partners</h2>
+      {partner_block}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap"><h2>Join the partner network</h2><a class="btn btn-accent" href="{esc(mail)}">Reply with your categories and format</a></div>
+</section>"""
+    return page(cfg, title="Become a partner", description="Free, ready-made sports business news for your newsletter or community, filtered to your categories.",
+                rel=rel, body=body, path="partners/")
+
+
+def load_terms():
+    path = ROOT / "terms.json"
+    if not path.exists():
+        return None, []
+    terms = json.loads(path.read_text(encoding="utf-8"))
+    errors = []
+    for text in walk_strings(terms):
+        if any(d in text for d in BANNED_DASHES):
+            errors.append("terms.json: contains an em or en dash")
+            break
+    return terms, errors
+
+
+def build_terms_page(cfg, terms):
+    rel = "../"
+    email_re = re.compile(r"\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})\b")
+
+    def para(text):
+        return email_re.sub(r'<a href="mailto:\1">\1</a>', inline(text))
+
+    sections = "".join(
+        f'<h2 class="form-h">{esc(s["heading"])}</h2><p>{para(s["text"])}</p>' for s in terms["sections"]
+    )
+    updated = nice_date(datetime.strptime(terms["updated"], "%Y-%m-%d").date())
+    body = f"""
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow dark">Terms</p>
+    <h1 class="page-title">{esc(terms["title"])}</h1>
+    <p class="section-intro">{para(terms["intro"])} Last updated {esc(updated)}.</p>
+    {sections}
+  </div>
+</section>"""
+    return page(cfg, title=terms["title"], description=f"Terms for the {cfg['site_name']} Founding Membership.",
+                rel=rel, body=body, path="terms/")
+
+
 def build_sitemap(cfg, releases):
     base = cfg["base_url"].rstrip("/")
     pub = [r for r in releases if r["status"] == "published"]
     latest = max((r["date"] for r in pub), default=None)
-    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None)]
+    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/founding/", None), (f"{base}/partners/", None)]
     for c in cfg["categories"]:
         urls.append((f"{base}/category/{slugify(c)}/", max((r["date"] for r in pub if r["category"] == c), default=None)))
     urls += [(f"{base}/news/{r['slug']}/", r.get("updated") or r["date"]) for r in pub]
@@ -787,6 +990,8 @@ def main(argv):
     releases, errors = load_releases(cfg, include_drafts)
     posts, post_errors = load_posts(cfg)
     errors += post_errors
+    terms, term_errors = load_terms()
+    errors += term_errors
     if errors:
         print("Release problems found:", file=sys.stderr)
         for e in errors:
@@ -819,6 +1024,10 @@ def main(argv):
     write(OUT / "404.html", build_404(cfg))
     write(OUT / "feed.xml", build_feed(cfg, releases))
     write(OUT / "feeds" / "index.html", build_feeds_page(cfg))
+    if terms:
+        write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
+    write(OUT / "founding" / "index.html", build_founding_page(cfg))
+    write(OUT / "partners" / "index.html", build_partners_page(cfg))
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))
     write(OUT / "news-sitemap.xml", build_news_sitemap(cfg, releases))
     base = cfg["base_url"].rstrip("/")
