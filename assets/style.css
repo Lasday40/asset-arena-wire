@@ -206,3 +206,20 @@ textarea{resize:vertical}
 .chip-muted{color:var(--dim)}
 .feed-list{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:14px}
 .feed-list code{font:500 13px 'IBM Plex Mono',monospace;word-break:break-all}
+
+/* founding and partner pages */
+.hero-note{margin:18px 0 0;color:#9AA6B6;font-size:15px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.feature h3{margin:0 0 6px;font:600 20px 'Newsreader',Georgia,serif}
+.feature p{margin:0;color:var(--muted);font-size:16px}
+.founding-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:start}
+.notes{padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
+.price-card .btn{align-self:stretch;margin-top:8px}
+.plan-regular{margin:-8px 0 6px;font-size:15px;color:var(--dim)}
+.plan-featured .plan-regular{color:#9AA6B6}
+.plan-spots{margin:0 0 16px;font:500 13px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.fine-print{margin:14px 0 0;font-size:14px;color:#9AA6B6}
+.fine-print a{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.partner-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}

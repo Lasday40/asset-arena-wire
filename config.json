@@ -3,7 +3,7 @@
   "tagline": "The press release wire built for sports business.",
   "description": "Asset Arena Wire distributes sports business press releases to the investors, operators, media and partners who follow the industry.",
   "base_url": "https://assetarenawire.com",
-  "contact_email": "lasday.david@gmail.com",
+  "contact_email": "david@assetarenawire.com",
   "submit_endpoint": "https://script.google.com/macros/s/AKfycbysxs0yNC1JNInDFDAt4_S59810owzNLD6ORkaPHILI1Ye1v_HXywJdB9dNVlb5L31uEw/exec",
   "newsletter_url": "https://asset-arena-newsletter-ceb0e.beehiiv.com/",
   "linkedin_url": "https://www.linkedin.com/in/davidlasday/",
@@ -35,13 +35,21 @@
       "name": "Founding Member",
       "price": "$1,200",
       "per": "per year",
-      "badge": "Limited to the first 15",
+      "badge": "Founding rate, first 15 only",
       "features": [
-        "Releases all year at a locked founding rate",
-        "Founding Member badge on every release",
-        "Priority review and placement",
-        "Pay only after you are approved"
+        "Unlimited releases for one company for a year",
+        "Price locked in for as long as you stay a member",
+        "Founding Member badge and priority review",
+        "A report after every release"
       ]
     }
-  ]
+  ],
+  "founding": {
+    "checkout_url": "https://buy.stripe.com/fZucN46hx9CffPR7Sn7g403",
+    "spots_total": 15,
+    "spots_taken": 1,
+    "regular_price": "$2,400",
+    "show_count_at": 10
+  },
+  "partners": []
 }
