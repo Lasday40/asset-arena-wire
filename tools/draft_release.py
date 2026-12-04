@@ -34,8 +34,8 @@ BOILERPLATE = re.compile(
     r"^(for immediate release|media contact:?|press contact:?|contact:?|###|-30-|# # #|ends)\s*$", re.I)
 CONTACT_LINE = re.compile(r"(@|\b(c|m|p|t|tel|phone|cell)\.?\s*:?\s*\+?\d[\d .()-]{6,})", re.I)
 DATELINE = re.compile(
-    r"^\s*([A-Z][A-Za-z .'-]{1,40}?(?:,\s*[A-Z][A-Za-z.]{1,15})?)\s*[–—,-]+\s*"
-    r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4})\s*[–—,-]+\s*")
+    r"^\s*([A-Z][A-Za-z .'-]{1,40}?(?:,\s*[A-Z][A-Za-z.]{1,15})?)\s*[\u2013\u2014,-]+\s*"
+    r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4})\s*[\u2013\u2014,-]+\s*")
 URL = re.compile(r"(?<![\(\[/])\b(?:https?://|www\.)[^\s)\]]+")
 BULLET = re.compile(r"^\s*[•●▪◦\-\*]\s+")
 
@@ -46,7 +46,7 @@ def slugify(s):
 
 
 def no_dashes(s):
-    s = re.sub(r"\s*[–—]\s*", ", ", s)
+    s = re.sub(r"\s*[\u2013\u2014]\s*", ", ", s)
     return re.sub(r",\s*,", ",", s)
 
 
