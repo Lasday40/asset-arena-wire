@@ -685,7 +685,7 @@ form.addEventListener('submit', async (e) => {{
     fd.delete('release_link');
     if (link) {{
       // The sheet has no column for this yet, so it travels at the top of Notes and the body.
-      fd.set('notes', ('Release document: ' + link + '\n\n' + (fd.get('notes') || '')).trim());
+      fd.set('notes', ('Release document: ' + link + '\\n\\n' + (fd.get('notes') || '')).trim());
       if (!bodyText) fd.set('body', 'Release document: ' + link);
     }}
     const body = new URLSearchParams(fd);
@@ -1020,7 +1020,7 @@ form.addEventListener('submit', async (e) => {{
     const lines = ['Name: ' + fd.get('name'), 'Email: ' + fd.get('email'), 'Publication: ' + fd.get('publication') + ' ' + fd.get('link'),
       'Type: ' + fd.get('type'), 'Audience: ' + fd.get('audience'), 'Categories: ' + fd.get('categories'),
       'Sport focus: ' + (fd.get('sport') || 'any'), 'Format: ' + fd.get('format'), '', fd.get('notes') || ''];
-    location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent('Asset Arena Wire partner: ' + fd.get('publication')) + '&body=' + encodeURIComponent(lines.join('\n'));
+    location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent('Asset Arena Wire partner: ' + fd.get('publication')) + '&body=' + encodeURIComponent(lines.join('\\n'));
     statusEl.textContent = 'Your email app should open with everything filled in. Just hit send.';
     return;
   }}
