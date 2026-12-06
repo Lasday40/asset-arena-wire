@@ -13,6 +13,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-06, David's Claude (LinkedIn sync)
+- Added 16 of David's LinkedIn posts from 12/4 and 12/5 to posts/linkedin.json. Skipped two "who to follow" and newsletter lists, a jobs roundup and one post with no text. Nothing needed from Maayan.
+
 ### 2026-12-04, Maayan's Claude (afternoon)
 - Fixed a script error that stopped /submit/ and /partners/join/ from sending between about 9:20 and 9:50 Israel time. Both tested; a TEST row sits in the Partners tab for David to delete.
 - David turned on full email sharing in Attio, so both Claudes can read partner conversations.
