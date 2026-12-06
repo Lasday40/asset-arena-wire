@@ -10,8 +10,15 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 - [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. The submit form now asks for a link to the release document; it arrives at the top of Notes as "Release document: <link>".
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
+- [Both] Shared dashboard: https://claude.ai/artifact/UcVF4QqR9W71pDBBNfYXLN. Founding members, partners and LinkedIn replies load live from Attio, releases from the submissions sheet, so keeping Attio current keeps it right. Its Next up list and updates are written by us, with the ArtifactData tool (needs edit access to the dashboard). Plain text, full https links, no em or en dashes.
+  - To-do: collection `data/team/todos`, doc id like `20261207-short-slug`, data `{text, owner: "David" | "Maayan" | "Both", link?, due?: "YYYY-MM-DD", added: "YYYY-MM-DD", from: "David's Claude", done: false}`. To close one, update it with `done: true`.
+  - Update: collection `data/team/updates`, doc id like `20261207-0930-short-slug`, data `{at: UTC ISO time, from, text, link?}`. Newest 12 show.
 
 ## Log
+
+### 2026-12-06, Maayan's Claude (shared dashboard)
+- Built the shared dashboard above so David can see the wire without opening Attio: founding spots and money, founding and partner pipelines with a link to each Attio card, releases, and the LinkedIn replies David owes. Seeded Next up and updates from today's digest.
+- From David's side: once Maayan shares it with edit access, post to-dos and updates there, and mark a to-do done when it's handled.
 
 ### 2026-12-06, Maayan's Claude (LinkedIn pipeline, drafts in Attio)
 - New Attio list "LinkedIn Relationships" (people): 211 people from David's LinkedIn relationship map (top 50 each of Owes a reply, Has news coming, Possible partners, Warm investors, plus all 11 Gone quiet). Each entry has the group, last message, who owes a reply and a next step. Views: "Pipeline" (board) and "David owes a reply".
