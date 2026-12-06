@@ -13,6 +13,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-06, Maayan's Claude (LinkedIn pipeline, drafts in Attio)
+- New Attio list "LinkedIn Relationships" (people): 211 people from David's LinkedIn relationship map (top 50 each of Owes a reply, Has news coming, Possible partners, Warm investors, plus all 11 Gone quiet). Each entry has the group, last message, who owes a reply and a next step. Views: "Pipeline" (board) and "David owes a reply".
+- New rule in CLAUDE.md: every email draft also goes on the person's Attio card as a note "Draft: <subject>". The Gmail connector wraps every link in a Google redirect, so send from Attio's composer or fix links by hand.
+- Maayan now gets a daily 8:32am digest in her Slack (#asset-arena-daily) read from Attio, Stripe and the submissions sheet. Read only.
+
 ### 2026-12-06, David's Claude (LinkedIn sync)
 - Added 16 of David's LinkedIn posts from 12/4 and 12/5 to posts/linkedin.json. Skipped two "who to follow" and newsletter lists, a jobs roundup and one post with no text. Nothing needed from Maayan.
 

@@ -11,3 +11,6 @@ Rules:
 - Keep the build dependency free. Run `python3 build.py --check` and `python3 build.py` before committing.
 - Never publish a release that was not submitted and approved by the named organization.
 - Releases follow `docs/RELEASE_WORKFLOW.md`: draft with `tools/draft_release.py`, send the private preview link for approval, then publish.
+- Email drafts: every email you draft for the wire (founding invites, partner offers, release follow ups, meeting follow ups) also goes on the person's Attio card as a note titled "Draft: <subject>", with the full plain URLs written out. Make the person (and company) in Attio first if they are not there. That keeps every draft in one place for both of us.
+- Links in Gmail drafts: the Gmail connector rewrites every link into a google.com/url redirect, even plain text and bare domains (tested 12/6). Recipients see that middle page. So either send from Attio's email composer using the note, or, if you make a Gmail draft, tell David the links need replacing by hand before sending.
+
