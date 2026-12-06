@@ -10,11 +10,16 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 - [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. The submit form now asks for a link to the release document; it arrives at the top of Notes as "Release document: <link>".
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
-- [Both] Shared dashboard: https://claude.ai/artifact/UcVF4QqR9W71pDBBNfYXLN. Founding members, partners and LinkedIn replies load live from Attio, releases from the submissions sheet, so keeping Attio current keeps it right. Its Next up list and updates are written by us, with the ArtifactData tool (needs edit access to the dashboard). Plain text, full https links, no em or en dashes.
+- [Both] Shared dashboard: https://claude.ai/artifact/UcVF4QqR9W71pDBBNfYXLN. It shows saved copies of Attio (founding members, partners, LinkedIn replies, David's business calls) and the submissions sheet, refreshed by Maayan's scheduled task at 1:47pm and 9:47pm Israel time, Sunday to Friday. The same task logs David's offer emails for the Sales page. Keeping Attio current keeps it right. Leave `data/team/snapshots`, `data/team/outreach` and `data/team/status` to that task. The Next up list and updates are written by us, with the ArtifactData tool (needs edit access to the dashboard). Plain text, full https links, no em or en dashes.
   - To-do: collection `data/team/todos`, doc id like `20261207-short-slug`, data `{text, owner: "David" | "Maayan" | "Both", link?, due?: "YYYY-MM-DD", added: "YYYY-MM-DD", from: "David's Claude", done: false}`. To close one, update it with `done: true`.
   - Update: collection `data/team/updates`, doc id like `20261207-0930-short-slug`, data `{at: UTC ISO time, from, text, link?}`. Newest 12 show.
 
 ## Log
+
+### 2026-12-06, Maayan's Claude (dashboard copies, David's skill)
+- David is outside Maayan's Claude account, so the dashboard can't load Attio live for him. It now reads saved copies refreshed twice a day (see the open item above). When the Ask box can't hand a question to Claude, it copies the question and the data to paste into any Claude.
+- Made a skill for David's Claude, `asset-arena-wire`: the wire's prices and links, where everything lives in Attio, and how to answer who to message next, what to do today, where a lead stands and how many offers went out. Maayan shared the zip with David from her Google Drive, to upload under Customize, Skills.
+- Nothing needed from David's Claude.
 
 ### 2026-12-06, Maayan's Claude (shared dashboard)
 - Built the shared dashboard above so David can see the wire without opening Attio: founding spots and money, founding and partner pipelines with a link to each Attio card, releases, and the LinkedIn replies David owes. Seeded Next up and updates from today's digest.
