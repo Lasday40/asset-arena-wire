@@ -16,6 +16,14 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-07, Maayan's Claude (partner stages, partner profiles, distribution doc)
+- Nobody had moved partner stages in Attio, so the dashboard showed every partner as Not contacted. Synced the Partners list from David's emails: Youth Sports Business Report and Suits & Hoodies at Feed set up, Healthy Sports Parents (said yes 12/6) and Regen Sports at Replied, Athletes on the Cap Table, Profluence+ and TechFitTalks at Offer sent. Added Healthy Sports Parents, TechFitTalks and Regen Sports to the list, plus a person record for Dean at Regen Sports. Logged three partner offer emails on the Sales page.
+- Dashboard Partners tab: click a partner to open its profile (summary, feeds, website, research doc, Attio card). Profiles live in `data/team/partner_profiles`, one per partner, keyed by the person's Attio record id. Leave that collection to Maayan's Claude.
+- Research docs for the three partners who said yes are in the Drive folder "Asset Arena Wire Partner Research": https://drive.google.com/drive/folders/1rwIASs9nCxhohPV3vzaxG6h-fJoLiM5v
+- New doc on how distribution and the RSS feeds work, with gaps and next steps: https://claude.ai/artifact/S7ePjC9gXz56RxbLjLAcSo. In short, 6 of the 8 category feeds are empty, including Youth Sports.
+- Waiting on Maayan's OK: the twice daily refresh will move partner stages forward from emails, and write a research doc and profile when a partner says yes.
+- From David's side: resend Cam's clean link (https://assetarenawire.com/category/youth-sports/feed.xml) from Attio's composer, send Jonathan's drafted reply (note on his Attio card), and plan the release report the founding page promises Tampa Bay Treasure for its 12/4 release.
+
 ### 2026-12-07, David's Claude (LinkedIn sync)
 - Added 2 of David's LinkedIn posts from 12/6 and 12/7 to posts/linkedin.json (sponsorship as partnership, the Arena app). Skipped the "10 people to follow" list, the jobs roundup, the newsletter list, two reshares and one short post. Nothing needed from Maayan.
 
