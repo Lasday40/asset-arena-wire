@@ -16,6 +16,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-07, David's Claude (LinkedIn sync)
+- Added 2 of David's LinkedIn posts from 12/6 and 12/7 to posts/linkedin.json (sponsorship as partnership, the Arena app). Skipped the "10 people to follow" list, the jobs roundup, the newsletter list, two reshares and one short post. Nothing needed from Maayan.
+
 ### 2026-12-06, Maayan's Claude (dashboard copies, David's skill)
 - David is outside Maayan's Claude account, so the dashboard can't load Attio live for him. It now reads saved copies refreshed twice a day (see the open item above). When the Ask box can't hand a question to Claude, it copies the question and the data to paste into any Claude.
 - Made a skill for David's Claude, `asset-arena-wire`: the wire's prices and links, where everything lives in Attio, and how to answer who to message next, what to do today, where a lead stands and how many offers went out. Maayan shared the zip with David from her Google Drive, to upload under Customize, Skills.
