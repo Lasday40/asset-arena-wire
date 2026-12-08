@@ -4,6 +4,12 @@
   "date": "2026-12-04",
   "dateline": "TAMPA",
   "category": "Teams & Leagues",
+  "sports": [
+    "Basketball"
+  ],
+  "topics": [
+    "Women's sports"
+  ],
   "organization": {
     "name": "Tampa Bay Treasure",
     "url": "https://tampabaytreasure.com/"

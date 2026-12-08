@@ -15,7 +15,9 @@ Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.
 
 | Path | What it is |
 | --- | --- |
-| `config.json` | Site name, base URL, submit endpoint, categories, pricing plans |
+| `config.json` | Site name, base URL, submit endpoint, categories, sports, topics, pricing plans |
+| `partners.json` | Distribution partners: their feed, section page and public listing |
+| `tools/add_partner.py` | Adds a partner with a fresh unlisted code |
 | `releases/*.json` | One file per press release |
 | `build.py` | Validates releases and generates the site (Python standard library only) |
 | `assets/` | Stylesheet, logo, headshot |
@@ -30,6 +32,9 @@ Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.
   "date": "2026-11-20",
   "dateline": "NEW YORK",
   "category": "Investment & Capital",
+  "more_categories": ["Sports Tech"],
+  "sports": ["Basketball"],
+  "topics": ["Women's sports"],
   "organization": { "name": "Acme Sports", "url": "https://example.com" },
   "founding_member": false,
   "headline": "Acme Sports Raises $5M Seed Round",
@@ -44,7 +49,15 @@ Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.
 
 `image` is optional. Put the file in `releases/images/` (JPG, PNG or WebP). It shows on the release page, as a thumbnail in lists, and as the LinkedIn preview image. Images uploaded through the form are saved to the "Asset Arena Wire Images" folder in Drive, with the link in the Sheet's Image column.
 
-`status` is `published` or `draft`. The category must match one in `config.json`. The build fails on missing fields, duplicate slugs, bad dates, or any em or en dash.
+`status` is `published` or `draft`. `category` is the main category and must match one in `config.json`. `more_categories` (up to two), `sports` and `topics` are optional and must match the lists in `config.json`; the release appears on every category page and feed it carries, and a sport or topic gets its own page and feed (`/sport/<slug>/`, `/topic/<slug>/`) once a published release uses it. The build fails on missing fields, duplicate slugs, bad dates, unknown categories, sports or topics, or any em or en dash.
+
+## Partners (partners.json)
+
+Each distribution partner gets an unlisted section page at `/p/<code>/` and its own feed at `/p/<code>/feed.xml`. The page shows setup steps for the partner's platform, lets them tick the releases for an issue (the last `cadence_days` are ticked for them), and has Copy section (for pasting into an editor) and Copy HTML (for an HTML block) buttons. Links carry `utm_source=<partner id>` so clicks can be counted once the site has analytics.
+
+Add a partner with `python3 tools/add_partner.py` (see its help), then branch, pull request and merge. A partner gets every release in its `categories` or `topics`, narrowed to its `sports` if it lists any. `listed: true` shows it on `/partners/` (needs `url` and `description`). `style` is `full` (label, headline, summary) or `compact` (one line each). `section_title` and `section_note` replace the default heading and the line under the section.
+
+This repo is public, so partners.json never holds an email address, a private note or a partner's numbers. Those live in Attio. The `/p/` pages are noindex, left out of the sitemap and blocked in robots.txt, and only show public releases.
 
 ## LinkedIn commentary (posts/)
 
@@ -55,7 +68,9 @@ Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.
 Each build writes:
 
 - `feed.xml`: all releases, full text with images (`content:encoded`, `media:content`), for feed readers and syndication partners.
-- `category/<slug>/feed.xml`: one feed per category, so a youth sports newsletter can pull only Youth Sports.
+- `category/<slug>/feed.xml`: one feed per category, so a youth sports newsletter can pull only Youth Sports. A release with `more_categories` is in each of its categories.
+- `sport/<slug>/feed.xml` and `topic/<slug>/feed.xml`: once a published release uses that sport or topic.
+- `p/<code>/feed.xml`: each partner's own feed (see Partners).
 - `feeds/`: public page listing every feed with republishing terms. Point partners here.
 - `sitemap.xml` with `lastmod`, and `news-sitemap.xml` (Google News format, releases from the last two days only). Both are listed in `robots.txt`.
 

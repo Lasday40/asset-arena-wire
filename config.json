@@ -17,6 +17,33 @@
     "Media & Sponsorship",
     "Events"
   ],
+  "sports": [
+    "American football",
+    "Baseball",
+    "Basketball",
+    "Combat sports",
+    "Cricket",
+    "Cycling",
+    "Esports",
+    "Golf",
+    "Hockey",
+    "Lacrosse",
+    "Motorsport",
+    "Pickleball",
+    "Rugby",
+    "Running",
+    "Soccer",
+    "Softball",
+    "Swimming",
+    "Tennis",
+    "Track & field",
+    "Volleyball"
+  ],
+  "topics": [
+    "AI",
+    "College",
+    "Women's sports"
+  ],
   "plans": [
     {
       "id": "single",
@@ -51,7 +78,6 @@
     "regular_price": "$2,400",
     "show_count_at": 10
   },
-  "partners": [],
   "partner_endpoint": "https://script.google.com/macros/s/AKfycbyeF4qCop5xPFDqb-5QNkvvTTBBdr4iohPrdJZT83hoqVVVppZokijU101sLMNlpji2/exec",
   "single_release_checkout_url": "https://buy.stripe.com/9B68wO21heWzavx6Oj7g404"
 }

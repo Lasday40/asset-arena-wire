@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Build the Asset Arena Wire static site.
 
-Reads config.json and every releases/*.json file, validates them, and writes
-the full site into _site/ (homepage, release pages, category pages, submit
-page, feeds page, main and per category RSS feeds, sitemap, Google News
-sitemap). Standard library only.
+Reads config.json, partners.json and every releases/*.json file, validates
+them, and writes the full site into _site/ (homepage, release pages, category,
+sport and topic pages, submit page, feeds page, main, category, sport, topic
+and per partner RSS feeds, unlisted partner section pages, sitemap, Google
+News sitemap). Standard library only.
+
+A release has one main category, up to two more_categories, and optional
+sports and topics. It shows up on every page and feed it matches.
 
 Usage:
   python3 build.py            build published releases into _site/
@@ -37,6 +41,64 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PREVIEW_RE = re.compile(r"^[a-z0-9]{16,64}$")
 PREVIEWS = []  # drafts with a preview_token, built to unlisted /preview/<token>/ pages
 BANNED_DASHES = ("\u2013", "\u2014")  # en dash, em dash: house style forbids both
+MAX_MORE_CATEGORIES = 2
+PARTNERS_FILE = ROOT / "partners.json"
+CODE_RE = re.compile(r"^[a-z0-9]{20,64}$")
+LIVE = {"sports": set(), "topics": set()}  # sports and topics with a published release get a page and feed
+PARTNER_FORMATS = ("RSS feed", "Weekly section", "Pick and post")
+SECTION_STYLES = ("full", "compact")
+DEFAULT_SECTION_TITLE = "Press releases via Asset Arena Wire"
+DEFAULT_SECTION_NOTE = "Press releases supplied by the companies named, via Asset Arena Wire."
+
+# What each partner's newsletter or site runs on. "label" matches the partner form;
+# "feed" means the tool can pull an RSS feed on its own; "steps" is the setup on their section page.
+PLATFORMS = {
+    "beehiiv-pro": {"label": "beehiiv (Pro or Enterprise plan)", "name": "beehiiv Pro", "feed": True, "steps": [
+        "In beehiiv, open Settings, then RSS, and add your feed link below as a new external feed under RSS Ingestion.",
+        "In each post, type /rss, pick the Asset Arena Wire feed and choose how many releases to show.",
+        "Rather pick releases by hand? Tick them below, click Copy HTML and paste into an HTML snippet block.",
+    ]},
+    "beehiiv": {"label": "beehiiv (another plan)", "name": "beehiiv", "feed": False, "steps": [
+        "Tick the releases you want for this issue.",
+        "On a paid plan, add an HTML snippet block from the Embeds menu and paste with Copy HTML.",
+        "On the free plan, click Copy section and paste straight into your post.",
+    ]},
+    "substack": {"label": "Substack", "feed": False, "steps": [
+        "Tick the releases you want for this issue.",
+        "Click Copy section and paste into your post. Headlines and links come with it.",
+    ]},
+    "mailchimp": {"label": "Mailchimp", "feed": True, "steps": [
+        "In a regular campaign, add a Code block where the section should go.",
+        "Paste the Mailchimp snippet below into it. Mailchimp fills in the newest releases from your feed when the campaign sends.",
+        "Change $count=5 in the snippet to show more or fewer releases.",
+    ]},
+    "kit": {"label": "Kit", "feed": False, "steps": [
+        "Tick the releases you want for this issue.",
+        "Click Copy section and paste into your broadcast.",
+    ]},
+    "ghost": {"label": "Ghost", "feed": False, "steps": [
+        "Tick the releases you want for this issue.",
+        "Add an HTML card to your post and paste with Copy HTML.",
+    ]},
+    "wordpress": {"label": "WordPress", "feed": True, "steps": [
+        "For a news page or sidebar, add an RSS block with your feed link below. It updates on its own.",
+        "To publish releases as posts, use a feed plugin with the same feed link.",
+        "For a single roundup post, tick releases below and paste with Copy section.",
+    ]},
+    "linkedin": {"label": "LinkedIn newsletter", "feed": False, "steps": [
+        "Tick the releases you want for this edition.",
+        "Click Copy section and paste into your newsletter article.",
+    ]},
+    "social": {"label": "Social media only", "name": "social media", "feed": False, "steps": [
+        "Pick a release below and click Copy link.",
+        "Share the link with a line in your own words, and say it's a press release.",
+    ]},
+    "other": {"label": "Something else", "name": "your newsletter or site", "feed": False, "steps": [
+        "Tick the releases you want for this issue.",
+        "Click Copy section and paste into your newsletter or site, or use Copy HTML if your tool has an HTML block.",
+        "If your tool can read RSS, use your feed link below instead.",
+    ]},
+}
 
 
 # ---------------------------------------------------------------- helpers
@@ -46,7 +108,7 @@ def esc(s):
 
 
 def slugify(s):
-    s = s.lower().replace("&", "and")
+    s = s.lower().replace("&", "and").replace("'", "").replace("\u2019", "")
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
@@ -60,6 +122,17 @@ def inline(text):
         t,
     )
     return t
+
+
+def plain(text):
+    """Inline markup stripped back to plain text, for sections partners paste."""
+    t = re.sub(r"\*\*(.+?)\*\*", r"\1", str(text or ""))
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1", t)
+
+
+def rel_categories(r):
+    """The main category first, then up to two more. A release appears in all of them."""
+    return [r["category"]] + [c for c in r.get("more_categories", []) if c != r["category"]]
 
 
 def nice_date(d):
@@ -106,6 +179,7 @@ def load_releases(cfg, include_drafts):
             errors.append(f"{name}: status must be one of {sorted(STATUSES)}")
         if r["category"] not in categories:
             errors.append(f"{name}: category '{r['category']}' is not in config.json")
+        errors += check_tags(r, name, cfg)
         try:
             r["_date"] = date.fromisoformat(r["date"])
         except ValueError:
@@ -137,6 +211,101 @@ def load_releases(cfg, include_drafts):
             releases.append(r)
     releases.sort(key=lambda r: (r["_date"], r["headline"]), reverse=True)
     return releases, errors
+
+
+def check_list(value, allowed, label, name, most=None):
+    """A list of names that must all appear in config.json."""
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        return [f"{name}: {label} must be a list of names"]
+    errors = []
+    bad = [v for v in value if v not in allowed]
+    if bad:
+        errors.append(f"{name}: {label} has {', '.join(bad)}, which config.json does not list")
+    if len(set(value)) != len(value):
+        errors.append(f"{name}: {label} lists the same name twice")
+    if most is not None and len(value) > most:
+        errors.append(f"{name}: {label} takes at most {most}")
+    return errors
+
+
+def check_tags(r, name, cfg):
+    errors = check_list(r.get("more_categories", []), set(cfg["categories"]), "more_categories", name, MAX_MORE_CATEGORIES)
+    if r.get("category") in r.get("more_categories", []):
+        errors.append(f"{name}: more_categories repeats the main category")
+    errors += check_list(r.get("sports", []), set(cfg.get("sports", [])), "sports", name, 3)
+    errors += check_list(r.get("topics", []), set(cfg.get("topics", [])), "topics", name, 5)
+    return errors
+
+
+def load_partners(cfg):
+    """Distribution partners, from partners.json.
+
+    The repo is public, so this file holds only what a partner shows the world:
+    never an email address, a private note or their numbers.
+    """
+    if not PARTNERS_FILE.exists():
+        return [], []
+    try:
+        data = json.loads(PARTNERS_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return [], [f"partners.json: invalid JSON ({e})"]
+    if not isinstance(data, list):
+        return [], ["partners.json: must be a list of partners"]
+    errors, partners, ids, codes = [], [], set(), set()
+    for n, p in enumerate(data):
+        name = f"partners.json[{n}]"
+        if not isinstance(p, dict) or not all(p.get(k) for k in ("id", "name", "code")):
+            errors.append(f"{name}: needs id, name and code")
+            continue
+        name = f"partners.json ({p['name']})"
+        if not SLUG_RE.match(p["id"]) or p["id"] in ids:
+            errors.append(f"{name}: id must be a unique slug, like suits-and-hoodies")
+        if not CODE_RE.match(p["code"]) or p["code"] in codes:
+            errors.append(f"{name}: code must be 20 to 64 lowercase letters or digits, unique (tools/add_partner.py makes one)")
+        ids.add(p["id"])
+        codes.add(p["code"])
+        if p.get("url") and not str(p["url"]).startswith("https://"):
+            errors.append(f"{name}: url must start with https://")
+        if p.get("listed") and not (p.get("url") and p.get("description")):
+            errors.append(f"{name}: a listed partner needs a url and a description")
+        errors += check_list(p.get("categories", []), set(cfg["categories"]), "categories", name)
+        errors += check_list(p.get("sports", []), set(cfg.get("sports", [])), "sports", name)
+        errors += check_list(p.get("topics", []), set(cfg.get("topics", [])), "topics", name)
+        if p.get("platform", "other") not in PLATFORMS:
+            errors.append(f"{name}: platform must be one of {', '.join(PLATFORMS)}")
+        if p.get("format", "Weekly section") not in PARTNER_FORMATS:
+            errors.append(f"{name}: format must be one of {', '.join(PARTNER_FORMATS)}")
+        if p.get("style", "full") not in SECTION_STYLES:
+            errors.append(f"{name}: style must be full or compact")
+        cadence = p.get("cadence_days", 7)
+        if not isinstance(cadence, int) or not 1 <= cadence <= 31:
+            errors.append(f"{name}: cadence_days must be a whole number from 1 to 31")
+        for s in walk_strings(p):
+            if any(ch in s for ch in BANNED_DASHES) or re.search(r"[^\s@]+@[^\s@]+\.[a-z]{2,}", s):
+                errors.append(f"{name}: no em or en dashes, and no email addresses (this file is public)")
+                break
+        partners.append(p)
+    return partners, errors
+
+
+def partner_match(p, r):
+    """Does release r belong in partner p's feed and section?
+
+    Any of their categories or topics (neither listed means everything),
+    narrowed to their sports when they cover specific sports.
+    """
+    cats, tops = set(p.get("categories") or []), set(p.get("topics") or [])
+    if cats or tops:
+        hit = bool(cats & set(rel_categories(r))) or bool(tops & set(r.get("topics", [])))
+    else:
+        hit = True
+    if p.get("sports"):
+        hit = hit and bool(set(p["sports"]) & set(r.get("sports", [])))
+    return hit
+
+
+def partner_utm(p):
+    return f"utm_source={p['id']}&utm_medium=partner&utm_campaign=asset-arena-wire"
 
 
 def load_posts(cfg):
@@ -373,7 +542,8 @@ def build_home(cfg, releases, posts=()):
     rel = ""
     counts = {c: 0 for c in cfg["categories"]}
     for r in releases:
-        counts[r["category"]] = counts.get(r["category"], 0) + 1
+        for c in rel_categories(r):
+            counts[c] = counts.get(c, 0) + 1
     pcounts = {c: 0 for c in cfg["categories"]}
     for p in posts:
         pcounts[p["category"]] = pcounts.get(p["category"], 0) + 1
@@ -496,13 +666,17 @@ def build_release(cfg, r, preview=False):
         "description": r.get("subheadline") or r["body"][0][:200],
         "image": og_image or cfg["base_url"].rstrip("/") + "/assets/asset-arena-wire-icon.png",
     }
-    if r.get("tags"):
-        ld["keywords"] = ", ".join(r["tags"])
+    keywords = list(dict.fromkeys(rel_categories(r)[1:] + r.get("sports", []) + r.get("topics", []) + r.get("tags", [])))
+    if keywords:
+        ld["keywords"] = ", ".join(keywords)
     extra = '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>"
+    chips = "".join(f'<a class="chip" href="{rel}category/{slugify(c)}/index.html">{esc(c)}</a>' for c in rel_categories(r))
+    chips += "".join(tag_chip(rel, "sport", s) for s in r.get("sports", []))
+    chips += "".join(tag_chip(rel, "topic", t) for t in r.get("topics", []))
     body = f"""
 <article class="release wrap">
   {draft}
-  <div class="item-meta"><time datetime="{r['date']}">{nice_date(r['_date'])}</time><a class="chip" href="{rel}category/{slugify(r['category'])}/index.html">{esc(r['category'])}</a>{badge}</div>
+  <div class="item-meta"><time datetime="{r['date']}">{nice_date(r['_date'])}</time>{chips}{badge}</div>
   <h1>{inline(r['headline'])}</h1>
   {sub}
   <p class="source">Source: {org_html}</p>
@@ -530,9 +704,36 @@ def build_release(cfg, r, preview=False):
                 path=f"news/{r['slug']}/", og_type="article", extra_head=extra, og_image=og_image)
 
 
+def tag_chip(rel, kind, name):
+    """A sport or topic chip; it links once that sport or topic has its own page."""
+    if name in LIVE[kind + "s"]:
+        return f'<a class="chip chip-muted" href="{rel}{kind}/{slugify(name)}/index.html">{esc(name)}</a>'
+    return f'<span class="chip chip-muted">{esc(name)}</span>'
+
+
+def build_tag_page(cfg, kind, name, releases):
+    """A page for one sport or topic, built once a published release uses it."""
+    rel = "../../"
+    items = [r for r in releases if name in r.get(kind + "s", [])]
+    label = "Sport" if kind == "sport" else "Topic"
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <p class="crumb"><a href="{rel}feeds/index.html">All feeds</a></p>
+    <p class="eyebrow dark">{label}</p>
+    <div class="section-head"><h1 class="page-title">{esc(name)}</h1><a href="feed.xml" class="rss">RSS</a></div>
+    {release_list(items, rel, empty="No releases here yet.")}
+  </div>
+</section>"""
+    alt = (f'<link rel="alternate" type="application/rss+xml" title="{esc(cfg["site_name"])}: {esc(name)}" '
+           f'href="{esc(cfg["base_url"].rstrip("/"))}/{kind}/{slugify(name)}/feed.xml">')
+    return page(cfg, title=name, description=f"{name} press releases on {cfg['site_name']}.",
+                rel=rel, body=body, path=f"{kind}/{slugify(name)}/", extra_head=alt)
+
+
 def build_category(cfg, cat, releases, posts=()):
     rel = "../../"
-    items = [r for r in releases if r["category"] == cat]
+    items = [r for r in releases if cat in rel_categories(r)]
     cat_posts = [p for p in posts if p["category"] == cat]
     desk = ""
     if cat_posts:
@@ -712,7 +913,7 @@ def build_404(cfg):
     return page(cfg, title="Not found", description="Page not found", rel=base, body=body, path="404.html")
 
 
-def release_html_abs(cfg, r):
+def release_html_abs(cfg, r, link=None):
     """Full release as HTML with absolute URLs, for feed readers and syndication partners."""
     base = cfg["base_url"].rstrip("/")
     parts = []
@@ -731,27 +932,30 @@ def release_html_abs(cfg, r):
     contact = ", ".join(esc(x) for x in (c.get("name"), c.get("organization"), c.get("email"), c.get("phone")) if x)
     if contact:
         parts.append(f"<p><strong>Media contact:</strong> {contact}</p>")
-    link = f"{base}/news/{r['slug']}/"
+    link = link or f"{base}/news/{r['slug']}/"
     parts.append(f'<p>Originally published on <a href="{esc(link)}">{esc(cfg["site_name"])}</a>.</p>')
     return "".join(parts)
 
 
-def build_feed(cfg, releases, title=None, path="feed.xml", description=None):
+def build_feed(cfg, releases, title=None, path="feed.xml", description=None, utm=None):
+    """RSS for any set of releases. utm tags the links in a partner's own feed; the guid stays clean."""
     base = cfg["base_url"].rstrip("/")
     items = []
     for r in [r for r in releases if r["status"] == "published"][:50]:
-        link = f"{base}/news/{r['slug']}/"
+        canonical = f"{base}/news/{r['slug']}/"
+        link = f"{canonical}?{utm}" if utm else canonical
         pub = format_datetime(datetime.combine(r["_date"], datetime.min.time(), timezone.utc))
         desc = r.get("subheadline") or r["body"][0]
-        cats = "".join(f"<category>{esc(t)}</category>" for t in [r["category"]] + list(r.get("tags", [])))
+        names = rel_categories(r) + r.get("sports", []) + r.get("topics", []) + list(r.get("tags", []))
+        cats = "".join(f"<category>{esc(t)}</category>" for t in dict.fromkeys(names))
         img = r.get("image")
         media = ""
         if img:
             ext = Path(img["src"]).suffix.lower().lstrip(".")
             mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
             media = f'<media:content url="{esc(base + "/" + img["src"])}" medium="image" type="{mime}"/>'
-        content = release_html_abs(cfg, r).replace("]]>", "]]]]><![CDATA[>")
-        items.append(f"""<item><title>{esc(r['headline'])}</title><link>{esc(link)}</link><guid isPermaLink="true">{esc(link)}</guid>
+        content = release_html_abs(cfg, r, link).replace("]]>", "]]]]><![CDATA[>")
+        items.append(f"""<item><title>{esc(r['headline'])}</title><link>{esc(link)}</link><guid isPermaLink="true">{esc(canonical)}</guid>
 <pubDate>{pub}</pubDate><dc:creator>{esc(r['organization']['name'])}</dc:creator>{cats}
 <description>{esc(desc)}</description>{media}
 <content:encoded><![CDATA[{content}]]></content:encoded></item>""")
@@ -790,19 +994,29 @@ def build_news_sitemap(cfg, releases, today=None):
 def build_feeds_page(cfg):
     rel = "../"
     base = cfg["base_url"].rstrip("/")
+    def feed_items(rows):
+        return "".join(
+            f'<li><b>{esc(name)}</b><br><a href="{esc(url)}"><code>{esc(url)}</code></a></li>' for name, url in rows
+        )
     rows = [("All releases", f"{base}/feed.xml")]
     rows += [(c, f"{base}/category/{slugify(c)}/feed.xml") for c in cfg["categories"]]
-    items = "".join(
-        f'<li><b>{esc(name)}</b><br><a href="{esc(url)}"><code>{esc(url)}</code></a></li>' for name, url in rows
-    )
+    items = feed_items(rows)
+    extra = ""
+    for kind, heading in (("sport", "By sport"), ("topic", "By topic")):
+        names = [n for n in cfg.get(kind + "s", []) if n in LIVE[kind + "s"]]
+        if names:
+            extra += f'<h2 class="form-h">{heading}</h2><ul class="feed-list">' + feed_items(
+                (n, f"{base}/{kind}/{slugify(n)}/feed.xml") for n in names) + "</ul>"
     body = f"""
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow dark">Feeds and syndication</p>
     <h1 class="page-title">Get Asset Arena Wire releases automatically</h1>
-    <p class="section-intro">Every release is available as an RSS feed, in full text with images. Use the main feed for everything or pick the categories your readers care about.</p>
+    <p class="section-intro">Every release is available as an RSS feed, in full text with images. Use the main feed for everything or pick the categories your readers care about. A release can sit in up to three categories, so it shows up in each feed it fits.</p>
     <h2 class="form-h">Feeds</h2>
     <ul class="feed-list">{items}</ul>
+    {extra}
+    <p>Partners get their own feed that combines their categories, sports and topics, plus a section page with the releases ready to paste. <a href="{rel}partners/index.html">Become a partner</a>.</p>
     <h2 class="form-h">Republish our releases</h2>
     <p>Newsletters, sports business sites and podcasts are welcome to republish Asset Arena Wire releases from these feeds. Releases are supplied by the organizations named in them for public distribution. Please keep the release text unchanged, keep the media contact, and link back to the original release page.</p>
     <p>Want releases in your category sent to you, or to set up a syndication partnership? Email <a href="mailto:{esc(cfg['contact_email'])}">{esc(cfg['contact_email'])}</a>.</p>
@@ -877,7 +1091,7 @@ def build_founding_page(cfg):
                 rel=rel, body=body, path="founding/")
 
 
-def build_partners_page(cfg):
+def build_partners_page(cfg, partners=()):
     rel = "../"
     base = cfg["base_url"].rstrip("/")
     feats = [
@@ -889,8 +1103,8 @@ def build_partners_page(cfg):
     feat_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in feats)
     cats = "".join(f'<a class="chip" href="{rel}category/{slugify(c)}/index.html">{esc(c)}</a>' for c in cfg["categories"])
     formats = [
-        ("RSS feed", "Your own feed link, filtered to your categories. Works with beehiiv (Pro), Mailchimp, Kit and WordPress."),
-        ("Weekly email section", "A short, paste-ready block of the week's releases. Works anywhere, including Substack."),
+        ("RSS feed", "Your own feed link, filtered to your categories, sports and topics. Works with beehiiv (Pro), Mailchimp and WordPress."),
+        ("Weekly email section", "Your own section page with the newest releases, ready to copy and paste. Works anywhere, including Substack."),
         ("Pick and post", "Browse the releases and share the ones you like on your site, community or socials."),
     ]
     fmt_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in formats)
@@ -901,7 +1115,7 @@ def build_partners_page(cfg):
         "No cost, no minimums, no contract.",
     ]
     rules_html = "".join(f"<li>{esc(r)}</li>" for r in rules)
-    partners = cfg.get("partners", [])
+    partners = [p for p in partners if p.get("listed")]
     if partners:
         plist = "".join(
             f'<li><a href="{esc(p["url"])}" target="_blank" rel="noopener"><b>{esc(p["name"])}</b></a>'
@@ -965,12 +1179,13 @@ def build_partner_join(cfg):
     cats = "".join(
         f'<label class="check"><input type="checkbox" name="cat" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in cfg["categories"]
     )
+    platform_opts = "".join(f"<option>{esc(v['label'])}</option>" for v in PLATFORMS.values())
     body = f"""
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow dark">Partner network</p>
     <h1 class="page-title">Join as a partner</h1>
-    <p class="section-intro">Free, no contract. Tell us about your audience and how you'd like the news, and we'll send your feed link or first section within the week.</p>
+    <p class="section-intro">Free, no contract. Tell us about your audience and where your newsletter or site lives, and within the week we'll send your own section page and feed link.</p>
     <form id="partner-form" novalidate>
       <h2 class="form-h">You</h2>
       <div class="grid">
@@ -988,6 +1203,7 @@ def build_partner_join(cfg):
       <fieldset class="checks"><legend class="sr">Categories</legend>{cats}</fieldset>
       <div class="grid" style="margin-top:16px">
         <label class="full">Sport focus (optional)<input name="sport" placeholder="e.g. basketball, golf, women's sports. Leave blank for all sports."></label>
+        <label class="full">What does your newsletter or site run on?<select name="platform" required><option value="">Choose one</option>{platform_opts}</select></label>
         <label class="full">How should it reach you?<select name="format" required><option value="">Choose one</option><option>RSS feed</option><option>Weekly email section</option><option>Pick and post</option><option>Not sure yet</option></select></label>
         <label class="full">Anything else we should know? (optional)<textarea name="notes" rows="3"></textarea></label>
         <label class="hp" aria-hidden="true">Leave blank<input name="company_url" tabindex="-1" autocomplete="off"></label>
@@ -999,7 +1215,7 @@ def build_partner_join(cfg):
     </form>
     <div class="thanks" id="thanks" hidden>
       <h2>Thanks for joining!</h2>
-      <p>We'll be in touch within the week with your feed link or first section.</p>
+      <p>We'll email you within the week with your own section page, your feed link and setup steps for your platform.</p>
     </div>
   </div>
 </section>
@@ -1016,6 +1232,8 @@ form.addEventListener('submit', async (e) => {{
   const cats = fd.getAll('cat');
   if (!cats.length) {{ statusEl.textContent = 'Please pick at least one category.'; return; }}
   fd.delete('cat'); fd.set('categories', cats.join(', '));
+  // The platform also rides at the top of Notes, so it arrives even where the sheet has no Platform column yet.
+  fd.set('notes', ('Platform: ' + fd.get('platform') + '\\n' + (fd.get('notes') || '')).trim());
   if (!ENDPOINT || ENDPOINT.indexOf('script.google.com') === -1) {{
     const lines = ['Name: ' + fd.get('name'), 'Email: ' + fd.get('email'), 'Publication: ' + fd.get('publication') + ' ' + fd.get('link'),
       'Type: ' + fd.get('type'), 'Audience: ' + fd.get('audience'), 'Categories: ' + fd.get('categories'),
@@ -1039,6 +1257,239 @@ form.addEventListener('submit', async (e) => {{
 </script>"""
     return page(cfg, title="Join as a partner", description="Join the Asset Arena Wire partner network. Free sports business news for your readers, filtered to your categories.",
                 rel=rel, body=body, path="partners/join/")
+
+
+# ---------------------------------------------------------------- partner section pages
+
+SECTION_JS = r"""
+(function () {
+  const D = JSON.parse(document.getElementById('section-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const pad = (n) => String(n).padStart(2, '0');
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - D.cadence);
+  const cutoff = from.getFullYear() + '-' + pad(from.getMonth() + 1) + '-' + pad(from.getDate());
+  const all = D.mine.map((it) => Object.assign({}, it, {on: it.date >= cutoff}))
+    .concat(D.others.map((it) => Object.assign({}, it, {on: false, other: true})));
+
+  function row(it, i) {
+    return '<li><input type="checkbox" id="r' + i + '" data-i="' + i + '"' + (it.on ? ' checked' : '') + '>' +
+      '<label class="pick-text" for="r' + i + '"><span class="pick-meta">' + esc(it.day) + ' · ' + esc(it.category) + ' · ' + esc(it.org) + '</span>' +
+      '<span class="pick-head">' + esc(it.headline) + '</span></label>' +
+      '<button type="button" class="btn btn-ghost btn-small" data-link="' + i + '">Copy link</button></li>';
+  }
+  function noteHTML(color) {
+    const style = color ? ' style="color:' + color + ';"' : '';
+    const link = '<a href="' + esc(D.wire) + '"' + style + '>Asset Arena Wire</a>';
+    const n = esc(D.note);
+    return n.indexOf('Asset Arena Wire') >= 0 ? n.replace('Asset Arena Wire', link) : n + ' Via ' + link + '.';
+  }
+  function emailRow(it) {
+    const label = '<div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#888888;">Press release &middot; ' +
+      (D.style === 'compact' ? '' : esc(it.category) + ' &middot; ') + esc(it.day) + '</div>';
+    if (D.style === 'compact') {
+      return '<tr><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;">' + label +
+        '<a href="' + esc(it.url) + '" style="font-size:15px;line-height:21px;font-weight:bold;color:#111111;text-decoration:none;">' + esc(it.headline) + '</a></td></tr>';
+    }
+    return '<tr><td style="padding:14px 0;border-bottom:1px solid #e5e5e5;">' + label +
+      '<a href="' + esc(it.url) + '" style="display:block;margin-top:4px;font-size:17px;line-height:23px;font-weight:bold;color:#111111;text-decoration:none;">' + esc(it.headline) + '</a>' +
+      (it.sub ? '<div style="margin-top:4px;font-size:14px;line-height:20px;color:#444444;">' + esc(it.sub) + '</div>' : '') + '</td></tr>';
+  }
+  function emailHTML(items) {
+    return '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;">' +
+      '<tr><td style="padding:0 0 8px;border-bottom:2px solid #111111;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#111111;">' + esc(D.title) + '</td></tr>' +
+      items.map(emailRow).join('') +
+      '<tr><td style="padding:12px 0 0;font-size:12px;line-height:18px;color:#777777;">' + noteHTML('#777777') + '</td></tr></table>';
+  }
+  function richHTML(items) {
+    return '<h3>' + esc(D.title) + '</h3>' + items.map((it) =>
+      '<p><a href="' + esc(it.url) + '"><strong>' + esc(it.headline) + '</strong></a><br>Press release · ' +
+      (D.style === 'compact' ? '' : esc(it.category) + ' · ') + esc(it.day) +
+      (it.sub && D.style !== 'compact' ? '<br>' + esc(it.sub) : '') + '</p>').join('') +
+      '<p><em>' + noteHTML('') + '</em></p>';
+  }
+  function plainText(items) {
+    return [D.title.toUpperCase(), ''].concat(items.map((it) => it.headline + '\nPress release, ' +
+      (D.style === 'compact' ? '' : it.category + ', ') + it.day + (it.sub && D.style !== 'compact' ? '\n' + it.sub : '') +
+      '\n' + it.url + '\n'), [D.note]).join('\n');
+  }
+  function chosen() {
+    return all.filter((it) => it.on).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }
+  function render() {
+    const items = chosen();
+    $('preview').innerHTML = items.length ? emailHTML(items) : '<p class="muted">Tick at least one release to see your section.</p>';
+    $('copy-section').disabled = $('copy-html').disabled = !items.length;
+    $('quiet').hidden = !quiet || items.length > 0;
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); return ok;
+  }
+  async function copyRich(html, text) {
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], {type: 'text/html'}),
+          'text/plain': new Blob([text], {type: 'text/plain'})
+        })]);
+        return true;
+      }
+    } catch (e) {}
+    const box = document.createElement('div');
+    box.innerHTML = html; box.style.position = 'fixed'; box.style.left = '-9999px';
+    document.body.appendChild(box);
+    const range = document.createRange(); range.selectNodeContents(box);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    sel.removeAllRanges(); box.remove(); return ok;
+  }
+  function flash(btn, ok) {
+    const was = btn.textContent;
+    btn.textContent = ok ? 'Copied' : 'Copy failed';
+    setTimeout(() => { btn.textContent = was; }, 1600);
+  }
+  function say(text) { $('copy-status').textContent = text; }
+
+  $('mine').innerHTML = all.map((it, i) => (it.other ? '' : row(it, i))).join('') ||
+    '<li class="pick-empty">No releases in your categories yet. Your first section starts with the first one.</li>';
+  $('others').innerHTML = all.map((it, i) => (it.other ? row(it, i) : '')).join('');
+  $('more-wrap').hidden = !D.others.length;
+  // A quiet stretch: their categories have releases, just none since their last issue.
+  const quiet = D.mine.length > 0 && !D.mine.some((it) => it.date >= cutoff);
+  if (quiet && !D.others.length) $('quiet').textContent = 'Nothing new in your categories right now. Skip the section this time.';
+  render();
+
+  document.addEventListener('change', (e) => {
+    const i = e.target.getAttribute && e.target.getAttribute('data-i');
+    if (i !== null && i !== undefined) { all[+i].on = e.target.checked; render(); }
+  });
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-link')) {
+      flash(t, await copyText(all[+t.getAttribute('data-link')].url));
+    } else if (t.hasAttribute('data-copy')) {
+      flash(t, await copyText($(t.getAttribute('data-copy')).textContent));
+    } else if (t.id === 'copy-section') {
+      const items = chosen();
+      say(await copyRich(richHTML(items), plainText(items)) ? 'Section copied. Paste it into your post.' : 'Copy did not work in this browser. Select the preview and copy it instead.');
+    } else if (t.id === 'copy-html') {
+      say(await copyText(emailHTML(chosen())) ? 'HTML copied. Paste it into an HTML block.' : 'Copy did not work in this browser.');
+    }
+  });
+})();
+"""
+
+
+def join_and(names):
+    names = list(names)
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def partner_covers(p):
+    """Plain words for what a partner's feed carries."""
+    cats, tops, sps = p.get("categories") or [], p.get("topics") or [], p.get("sports") or []
+    what = (join_and(sps) + " ") if sps else ""
+    where = ("in " + join_and(cats)) if cats else ("" if tops else "across every category")
+    plus = ((", plus anything tagged " if cats else "tagged ") + join_and(tops)) if tops else ""
+    return f"the newest {what}press releases {where}{plus}".strip()
+
+
+def section_item(cfg, r, utm):
+    base = cfg["base_url"].rstrip("/")
+    return {
+        "date": r["date"],
+        "day": r["_date"].strftime("%b %-d"),
+        "headline": plain(r["headline"]),
+        "sub": plain(r.get("subheadline", "")),
+        "category": r["category"],
+        "org": r["organization"]["name"],
+        "url": f"{base}/news/{r['slug']}/?{utm}",
+    }
+
+
+def build_partner_section(cfg, p, releases):
+    """A partner's unlisted section page: setup for their platform, then releases ready to paste."""
+    rel = "../../"
+    base = cfg["base_url"].rstrip("/")
+    utm = partner_utm(p)
+    pub = [r for r in releases if r["status"] == "published"]
+    mine = [r for r in pub if partner_match(p, r)][:30]
+    recent = date.today() - timedelta(days=60)
+    others = [r for r in pub if not partner_match(p, r) and r["_date"] >= recent][:12]
+    plat = PLATFORMS[p.get("platform", "other")]
+    title = p.get("section_title") or DEFAULT_SECTION_TITLE
+    note = p.get("section_note") or DEFAULT_SECTION_NOTE
+    cadence = p.get("cadence_days", 7)
+    feed_url = f"{base}/p/{p['code']}/feed.xml"
+    data = {
+        "title": title, "note": note, "wire": f"{base}/?{utm}", "style": p.get("style", "full"), "cadence": cadence,
+        "mine": [section_item(cfg, r, utm) for r in mine],
+        "others": [section_item(cfg, r, utm) for r in others],
+    }
+    steps = "".join(f"<li>{esc(s)}</li>" for s in plat["steps"])
+    mailchimp = ""
+    if p.get("platform") == "mailchimp":
+        snippet = (f"*|FEEDBLOCK:{feed_url}|*\n<h3>{title}</h3>\n*|FEEDITEMS:[$count=5]|*\n"
+                   '<p><strong><a href="*|FEEDITEM:URL|*">*|FEEDITEM:TITLE|*</a></strong><br>\n'
+                   "Press release, *|FEEDITEM:DATE|*<br>\n*|FEEDITEM:CONTENT|*</p>\n*|END:FEEDITEMS|*\n"
+                   f"<p><em>{note}</em></p>\n*|END:FEEDBLOCK|*")
+        mailchimp = (f'<p class="setup-label"><b>Mailchimp snippet</b></p><pre class="snippet" id="mc-snippet">{esc(snippet)}</pre>'
+                     '<button class="btn btn-ghost btn-small" type="button" data-copy="mc-snippet">Copy snippet</button>')
+    feed_note = "" if plat["feed"] or p.get("format") == "RSS feed" else '<p class="muted small">Only needed if your tool can read RSS.</p>'
+    data_json = json.dumps(data).replace("</", "<\\/")
+    body = f"""
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow dark">Your Asset Arena Wire section</p>
+    <h1 class="page-title">{esc(p['name'])}</h1>
+    <p class="section-intro">Bookmark this page. It always has {esc(partner_covers(p))}, ready to drop into your issue. The link is just for you and isn't listed anywhere.</p>
+
+    <div class="setup">
+      <h2 class="form-h">How to add it on {esc(plat.get('name', plat['label']))}</h2>
+      <ol>{steps}</ol>
+      {mailchimp}
+      <p class="setup-label"><b>Your feed link</b></p>
+      <div class="codebox"><code id="feed-url">{esc(feed_url)}</code><button class="btn btn-ghost btn-small" type="button" data-copy="feed-url">Copy feed link</button></div>
+      {feed_note}
+    </div>
+
+    <h2 class="form-h">Pick the releases for this issue</h2>
+    <p class="muted">Releases from the last {cadence} days are ticked. Untick any you'd rather skip.</p>
+    <ul class="pick" id="mine"></ul>
+    <p class="quiet" id="quiet" hidden>Nothing new in your categories in the last {cadence} days. Skip the section this time, or add a release from another category below.</p>
+    <details class="more" id="more-wrap"><summary>Quiet week? Add a release from another category</summary><ul class="pick" id="others"></ul></details>
+
+    <div class="copy-row">
+      <button class="btn btn-accent" type="button" id="copy-section">Copy section</button>
+      <button class="btn btn-ghost" type="button" id="copy-html">Copy HTML</button>
+      <span class="status" id="copy-status" role="status"></span>
+    </div>
+    <p class="muted small">Copy section pastes into your editor (Substack, beehiiv, Kit, LinkedIn). Copy HTML goes into an HTML block (beehiiv HTML snippet, Ghost HTML card).</p>
+
+    <h2 class="form-h">Preview</h2>
+    <div class="preview" id="preview"><p class="muted">Loading your section...</p></div>
+    <noscript><p class="quiet">The copy buttons need JavaScript. Your feed link above works without it.</p></noscript>
+
+    <h2 class="form-h">The ground rules</h2>
+    <ul class="notes">
+      <li>Every item stays labeled as a press release.</li>
+      <li>When you run a full release, keep the text, media contact and link back.</li>
+      <li>Skip any release, any time, for any reason.</li>
+    </ul>
+    <p class="muted">Want different categories, or something isn't working? Email <a href="mailto:{esc(cfg['contact_email'])}">{esc(cfg['contact_email'])}</a>.</p>
+  </div>
+</section>
+<script type="application/json" id="section-data">{data_json}</script>
+<script>{SECTION_JS}</script>"""
+    return page(cfg, title=f"{p['name']}: your Asset Arena Wire section", description=f"Asset Arena Wire press releases for {p['name']}.",
+                rel=rel, body=body, path=f"p/{p['code']}/", extra_head='<meta name="robots" content="noindex, nofollow">')
 
 
 def load_terms():
@@ -1084,7 +1535,10 @@ def build_sitemap(cfg, releases):
     latest = max((r["date"] for r in pub), default=None)
     urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/founding/", None), (f"{base}/partners/", None), (f"{base}/partners/join/", None)]
     for c in cfg["categories"]:
-        urls.append((f"{base}/category/{slugify(c)}/", max((r["date"] for r in pub if r["category"] == c), default=None)))
+        urls.append((f"{base}/category/{slugify(c)}/", max((r["date"] for r in pub if c in rel_categories(r)), default=None)))
+    for kind in ("sport", "topic"):
+        for n in sorted(LIVE[kind + "s"]):
+            urls.append((f"{base}/{kind}/{slugify(n)}/", max(r["date"] for r in pub if n in r.get(kind + "s", []))))
     urls += [(f"{base}/news/{r['slug']}/", r.get("updated") or r["date"]) for r in pub]
     body = "".join(
         f"<url><loc>{esc(u)}</loc>" + (f"<lastmod>{m}</lastmod>" if m else "") + "</url>" for u, m in urls
@@ -1107,14 +1561,19 @@ def main(argv):
     errors += post_errors
     terms, term_errors = load_terms()
     errors += term_errors
+    partners, partner_errors = load_partners(cfg)
+    errors += partner_errors
     if errors:
         print("Release problems found:", file=sys.stderr)
         for e in errors:
             print("  - " + e, file=sys.stderr)
         return 1
     if "--check" in argv:
-        print(f"OK: {len(releases)} release(s) and {len(posts)} post(s) valid.")
+        print(f"OK: {len(releases)} release(s), {len(posts)} post(s) and {len(partners)} partner(s) valid.")
         return 0
+    published = [r for r in releases if r["status"] == "published"]
+    for kind in ("sports", "topics"):
+        LIVE[kind] = {n for r in published for n in r.get(kind, [])}
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1134,9 +1593,23 @@ def main(argv):
     for c in cfg["categories"]:
         write(OUT / "category" / slugify(c) / "index.html", build_category(cfg, c, releases, posts))
         write(OUT / "category" / slugify(c) / "feed.xml", build_feed(
-            cfg, [r for r in releases if r["category"] == c],
+            cfg, [r for r in releases if c in rel_categories(r)],
             title=f"{cfg['site_name']}: {c}", path=f"category/{slugify(c)}/feed.xml",
             description=f"{c} press releases from {cfg['site_name']}."))
+    for kind in ("sport", "topic"):
+        for n in sorted(LIVE[kind + "s"]):
+            write(OUT / kind / slugify(n) / "index.html", build_tag_page(cfg, kind, n, releases))
+            write(OUT / kind / slugify(n) / "feed.xml", build_feed(
+                cfg, [r for r in releases if n in r.get(kind + "s", [])],
+                title=f"{cfg['site_name']}: {n}", path=f"{kind}/{slugify(n)}/feed.xml",
+                description=f"{n} press releases from {cfg['site_name']}."))
+    for p in partners:
+        write(OUT / "p" / p["code"] / "index.html", build_partner_section(cfg, p, releases))
+        write(OUT / "p" / p["code"] / "feed.xml", build_feed(
+            cfg, [r for r in releases if partner_match(p, r)],
+            title=f"{cfg['site_name']} for {p['name']}", path=f"p/{p['code']}/feed.xml",
+            description=f"Asset Arena Wire press releases picked for {p['name']}: {partner_covers(p)}.",
+            utm=partner_utm(p)))
     write(OUT / "submit" / "index.html", build_submit(cfg))
     write(OUT / "404.html", build_404(cfg))
     write(OUT / "feed.xml", build_feed(cfg, releases))
@@ -1144,14 +1617,15 @@ def main(argv):
     if terms:
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
-    write(OUT / "partners" / "index.html", build_partners_page(cfg))
+    write(OUT / "partners" / "index.html", build_partners_page(cfg, partners))
     write(OUT / "partners" / "join" / "index.html", build_partner_join(cfg))
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))
     write(OUT / "news-sitemap.xml", build_news_sitemap(cfg, releases))
     base = cfg["base_url"].rstrip("/")
-    write(OUT / "robots.txt", f"User-agent: *\nAllow: /\nDisallow: /preview/\nSitemap: {base}/sitemap.xml\nSitemap: {base}/news-sitemap.xml\n")
+    write(OUT / "robots.txt", f"User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /p/\nSitemap: {base}/sitemap.xml\nSitemap: {base}/news-sitemap.xml\n")
 
-    print(f"Built {len(releases)} release(s), {len(PREVIEWS)} preview(s) and {len(posts)} post(s) into {OUT.relative_to(ROOT)}/")
+    print(f"Built {len(releases)} release(s), {len(PREVIEWS)} preview(s), {len(posts)} post(s) "
+          f"and {len(partners)} partner section(s) into {OUT.relative_to(ROOT)}/")
     return 0
 
 

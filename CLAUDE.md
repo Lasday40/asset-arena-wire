@@ -10,7 +10,8 @@ Rules:
 - When a founding member pays, raise `founding.spots_taken` in `config.json` so the spots counter stays right. The live count only shows once spots left drop to `founding.show_count_at`. Founding terms live in `terms.json`.
 - Keep the build dependency free. Run `python3 build.py --check` and `python3 build.py` before committing.
 - Never publish a release that was not submitted and approved by the named organization.
-- Releases follow `docs/RELEASE_WORKFLOW.md`: draft with `tools/draft_release.py`, send the private preview link for approval, then publish.
+- Releases follow `docs/RELEASE_WORKFLOW.md`: draft with `tools/draft_release.py`, send the private preview link for approval, then publish. Tag each release with up to two `more_categories`, and `sports` and `topics` where they fit, so it reaches every partner that wants it.
+- Partners live in `partners.json`; add one with `tools/add_partner.py` through a pull request, then send them their section page link (`/p/<code>/`). This repo is public: never put an email address, a private note or a partner's numbers in it. Those stay in Attio.
 - Email drafts: every email you draft for the wire (founding invites, partner offers, release follow ups, meeting follow ups) also goes on the person's Attio card as a note titled "Draft: <subject>", with the full plain URLs written out. Make the person (and company) in Attio first if they are not there. That keeps every draft in one place for both of us.
 - Links in Gmail drafts: the Gmail connector rewrites every link into a google.com/url redirect, even plain text and bare domains (tested 12/6). Recipients see that middle page. So either send from Attio's email composer using the note, or, if you make a Gmail draft, tell David the links need replacing by hand before sending.
 
