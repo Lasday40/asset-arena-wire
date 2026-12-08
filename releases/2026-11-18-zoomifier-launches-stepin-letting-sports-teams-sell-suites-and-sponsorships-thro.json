@@ -4,6 +4,13 @@
   "date": "2026-11-18",
   "dateline": "SAN FRANCISCO",
   "category": "Teams & Leagues",
+  "more_categories": [
+    "Sports Tech",
+    "Facilities & Venues"
+  ],
+  "topics": [
+    "AI"
+  ],
   "organization": {
     "name": "Zoomifier",
     "url": "https://www.zoomifier.com/stepin/"

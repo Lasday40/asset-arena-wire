@@ -1,0 +1,61 @@
+[
+  {
+    "id": "youth-sports-business-report",
+    "name": "Youth Sports Business Report",
+    "url": "https://youthsportsbusinessreport.com/",
+    "description": "Daily news on the business of youth sports, for investors, operators and brands.",
+    "listed": true,
+    "code": "55pe8mrqwzmexk87ds6aza2r",
+    "categories": [
+      "Youth Sports"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "wordpress",
+    "format": "RSS feed",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-08"
+  },
+  {
+    "id": "suits-and-hoodies",
+    "name": "Suits & Hoodies",
+    "url": "https://suitsandhoodies.beehiiv.com/",
+    "description": "A twice-weekly newsletter on the tech decisions shaping college athletic departments.",
+    "listed": true,
+    "code": "wwm5pqaatpidasdj5e49mfjj",
+    "categories": [
+      "Sports Tech",
+      "NIL & Athletes",
+      "Media & Sponsorship"
+    ],
+    "sports": [],
+    "topics": [
+      "College"
+    ],
+    "platform": "beehiiv",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "compact",
+    "joined": "2026-12-08",
+    "section_title": "Scoreboard, powered by Asset Arena Wire"
+  },
+  {
+    "id": "healthy-sports-parents",
+    "name": "Healthy Sports Parents",
+    "url": "https://healthysportsparents.com",
+    "description": "Daily video, a weekly podcast and a Friday email helping parents use youth sports to raise great humans.",
+    "listed": true,
+    "code": "w9j9p93td3tc63hu9qxfexaq",
+    "categories": [
+      "Youth Sports"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "social",
+    "format": "Pick and post",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-08"
+  }
+]

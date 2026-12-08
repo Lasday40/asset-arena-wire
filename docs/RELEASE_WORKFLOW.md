@@ -12,9 +12,12 @@ A company submits on /submit/. The Apps Script adds a row to the "Asset Arena Wi
 4. Read the draft and fix what the script can't:
    - Links. Pasted text loses them. Check the company's own site or newsroom for the same announcement and add the real links as `[text](https://...)`.
    - Any `LINK` placeholders or media assets the script flagged. Ask the company for the real links.
-   - Category: must match one in `config.json`.
+   - Category: the main one, matching `config.json`. It sets the release's label and page.
+   - `more_categories`: up to two more categories the news clearly fits, so it reaches every feed and partner that wants it. Example: a youth facility opening is `Facilities & Venues` plus `Youth Sports`; a sports tech product for teams is `Teams & Leagues` plus `Sports Tech`. Don't stretch: a partner gets every release in its categories.
+   - `sports`: only when the news is about one sport (or two or three named ones), from the `sports` list in `config.json`, for example `["Basketball"]`. Leave it out for news that covers every sport.
+   - `topics`: themes that cut across categories, from the `topics` list in `config.json` (AI, College, Women's sports). Add a new sport or topic to `config.json` the first time a release needs it.
+   - `tags`: free keywords that ride along in the feeds, for example `["seed round"]`.
    - Image: if the Image column has a Drive link, save the file to `releases/images/` and add the `image` block (see README).
-   - Sport tags in `tags`, for example `["basketball", "women's sports"]`.
 5. Commit on a branch named `draft-<slug>`, open a pull request titled "Draft: <headline>", and merge it. Drafts never appear in lists, feeds or the sitemap. They only build to `https://assetarenawire.com/preview/<preview_token>/`, which is marked noindex.
 
 ## 3. Send the preview for approval
@@ -31,7 +34,7 @@ Set the sheet Status to "Approved" only once they say yes.
 3. Commit on a branch, open a pull request "Publish: <headline>", merge. The deploy takes about a minute.
 4. Check the live page at `https://assetarenawire.com/news/<slug>/`.
 5. Update the sheet row: Status "Published", Published URL, Paid on (if paid).
-6. Send the company the live link, the category feed it went into, and a note that partners can pick it up.
+6. Send the company the live link, the feeds it went into (every category, sport and topic it carries), and a note that partners can pick it up.
 
 ## 5. Log it
 Add a line to `docs/HANDOFF.md`: what was drafted, sent for approval or published.

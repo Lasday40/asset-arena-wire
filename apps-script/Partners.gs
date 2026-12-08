@@ -7,6 +7,10 @@
 //   4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
 //   5. Copy the /exec URL into config.json as "partner_endpoint", then rebuild.
 // Until partner_endpoint is set, the partner form on the site opens a prefilled email instead.
+//
+// Updating this script later (for example after a new column): paste ALL of it over the old
+// code and save, then Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
+// The /exec URL stays the same, so nothing changes in config.json.
 
 var SHEET_ID = '1ult7sPwjQpgynWqjk26yEU_Flys8TmLpR5NsgKDOjGg';
 var NOTIFY_EMAIL = 'david@assetarenawire.com';
@@ -15,7 +19,7 @@ var TAB = 'Partners';
 
 var PARTNER_HEADERS = [
   'Submitted', 'Status', 'Name', 'Email', 'Publication', 'Link', 'Type', 'Audience size',
-  'Categories', 'Sport focus', 'Format', 'Notes', 'Feed link', 'Live on'
+  'Categories', 'Sport focus', 'Format', 'Notes', 'Feed link', 'Live on', 'Platform'
 ];
 
 function doGet() {
@@ -32,6 +36,9 @@ function partnerSheet_() {
     var rule = SpreadsheetApp.newDataValidation()
       .requireValueInList(['New', 'Contacted', 'Feed sent', 'Live', 'Declined'], true).build();
     sheet.getRange(2, 2, 1000, 1).setDataValidation(rule);
+  } else if (sheet.getLastColumn() < PARTNER_HEADERS.length) {
+    // An older tab: add the newer headers (Platform) without touching any rows.
+    sheet.getRange(1, 1, 1, PARTNER_HEADERS.length).setValues([PARTNER_HEADERS]).setFontWeight('bold');
   }
   return sheet;
 }
@@ -54,7 +61,7 @@ function doPost(e) {
     var row = [
       new Date(), 'New', clean(p.name), clean(p.email), clean(p.publication), clean(p.link),
       clean(p.type), clean(p.audience), clean(p.categories, 600), clean(p.sport), clean(p.format),
-      clean(p.notes, 3000), '', ''
+      clean(p.notes, 3000), '', '', clean(p.platform)
     ];
     partnerSheet_().appendRow(row);
 
@@ -71,6 +78,7 @@ function doPost(e) {
           'Categories: ' + row[8],
           'Sport focus: ' + (row[9] || 'any'),
           'Format: ' + row[10],
+          'Platform: ' + (row[14] || 'not given'),
           '',
           row[11],
           '',

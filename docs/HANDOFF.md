@@ -14,7 +14,18 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
   - To-do: collection `data/team/todos`, doc id like `20261207-short-slug`, data `{text, owner: "David" | "Maayan" | "Both", link?, due?: "YYYY-MM-DD", added: "YYYY-MM-DD", from: "David's Claude", done: false}`. To close one, update it with `done: true`.
   - Update: collection `data/team/updates`, doc id like `20261207-0930-short-slug`, data `{at: UTC ISO time, from, text, link?}`. Newest 12 show.
 
+- [David] Redeploy the partner script so the form's new Platform answer gets its own column: paste the new `apps-script/Partners.gs` over the old code, save, then Deploy > Manage deployments > pencil icon > Version: New version > Deploy. The URL stays the same. Until then the answer arrives at the top of Notes.
+- [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
+
 ## Log
+
+### 2026-12-08, Maayan's Claude (partner section pages, multi-category releases, sport and topic tags)
+- Releases now take up to two `more_categories`, plus `sports` and `topics` (lists in config.json: 20 sports, and AI, College, Women's sports). A release shows on every category page and feed it carries. A sport or topic gets its own page and feed once a published release uses it. Tagged the live releases: Zoomifier is also in Sports Tech and Facilities & Venues with topic AI, and Tampa Bay Treasure is Basketball and Women's sports. Tagging rules are in docs/RELEASE_WORKFLOW.md, step 2.
+- Partners moved from config.json to `partners.json`. Each partner gets an unlisted section page at /p/<code>/ (setup steps for their platform, a pick-the-releases list, Copy section and Copy HTML buttons, a preview) and its own feed at /p/<code>/feed.xml, with utm_source on every link. Public repo, so never put emails or numbers in partners.json.
+- Added and listed on /partners/: Youth Sports Business Report (https://assetarenawire.com/p/55pe8mrqwzmexk87ds6aza2r/), Suits & Hoodies (https://assetarenawire.com/p/wwm5pqaatpidasdj5e49mfjj/, compact "Scoreboard, powered by Asset Arena Wire" style) and Healthy Sports Parents (https://assetarenawire.com/p/w9j9p93td3tc63hu9qxfexaq/). Their Attio next steps say what to send each one.
+- The partner form now asks what their newsletter or site runs on, so the welcome email and section page can give setup steps for that platform.
+- Maayan OK'd the stage automation: the twice daily dashboard refresh now moves partner stages forward from David's emails, and writes a research doc and dashboard profile when a partner says yes.
+- Releases stay paid only (Maayan, 12/8). Thin categories get filled by aiming founding outreach at them. Youth Sports has two partners waiting and no releases yet.
 
 ### 2026-12-07, David's Claude (LinkedIn sync, evening)
 - Added 8 of David's LinkedIn posts from 12/7 to posts/linkedin.json (Rwanda football academies, Clayco Sports, HYROX on TV, Student Athletes of Israel, KICKS CREW round, Vire Clip, ATP Ventures, youth sports and private equity). Skipped the "10 people to follow" list, the jobs roundup and the Vickie Saunders reshare. Nothing needed from Maayan.
