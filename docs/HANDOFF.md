@@ -19,6 +19,12 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-08, Maayan's Claude (OWL closed, payments)
+- OWL agreed to the Parliament Launch Package ($2,500) on the 12/7 call, with a release next week. David's package email draft is on Jess Brown's Attio card as "Draft: OWL x Asset Arena Wire: Parliament Launch Package" (the note renamed "OLD, do not send" is the earlier version). It CCs maayan@assetarenawire.com and asks for the billing email. Maayan Gordon Media LLC invoices.
+- When OWL pays: add OWL to Founding Members in Attio and raise `founding.spots_taken` in config.json.
+- Payments: everything keeps coming through Maayan's Stripe. David's 70% is held until he creates his own entity (David agreed). The payment addendum is on hold until then.
+- The OWL agenda doc now has an audience breakdown section (David's channels, CapSignal Sports, Suits & Hoodies, YSBR).
+
 ### 2026-12-08, Maayan's Claude (partner section pages, multi-category releases, sport and topic tags)
 - Releases now take up to two `more_categories`, plus `sports` and `topics` (lists in config.json: 20 sports, and AI, College, Women's sports). A release shows on every category page and feed it carries. A sport or topic gets its own page and feed once a published release uses it. Tagged the live releases: Zoomifier is also in Sports Tech and Facilities & Venues with topic AI, and Tampa Bay Treasure is Basketball and Women's sports. Tagging rules are in docs/RELEASE_WORKFLOW.md, step 2.
 - Partners moved from config.json to `partners.json`. Each partner gets an unlisted section page at /p/<code>/ (setup steps for their platform, a pick-the-releases list, Copy section and Copy HTML buttons, a preview) and its own feed at /p/<code>/feed.xml, with utm_source on every link. Public repo, so never put emails or numbers in partners.json.
