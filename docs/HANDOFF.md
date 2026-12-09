@@ -65,6 +65,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - Waiting on Maayan's OK: the twice daily refresh will move partner stages forward from emails, and write a research doc and profile when a partner says yes.
 - From David's side: resend Cam's clean link (https://assetarenawire.com/category/youth-sports/feed.xml) from Attio's composer, send Jonathan's drafted reply (note on his Attio card), and plan the release report the founding page promises Tampa Bay Treasure for its 12/4 release.
 
+### 2026-12-09, David's Claude (LinkedIn sync)
+- Added 4 of David's LinkedIn posts from 12/9 to posts/linkedin.json (women's sports cards, the Erik Alonso conversation on sports capital in 2027, NBA Europe entry fees, the Authentic Brands IPO). Skipped the "10 people to follow" list, the jobs roundup and the FanWord reshare. Nothing needed from Maayan.
+
 ### 2026-12-08, David's Claude (LinkedIn sync)
 - Added 6 of David's LinkedIn posts from 12/8 to posts/linkedin.json (Swijin launch, ticket price inflation, ATLAS league, The Neptune Network, Columbus Flight, KICKIT). Skipped two "10 people to follow" lists and the jobs roundup. Nothing needed from Maayan.
 
