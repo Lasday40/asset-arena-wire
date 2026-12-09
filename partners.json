@@ -59,6 +59,24 @@
     "joined": "2026-12-08"
   },
   {
+    "id": "capsignal-sports",
+    "name": "CapSignal Sports",
+    "url": "https://capsignalsports.com/",
+    "description": "",
+    "listed": false,
+    "code": "z0oiq2o35u2kmpsnk5nl1vq2",
+    "categories": [
+      "Investment & Capital"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "beehiiv",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-09"
+  },
+  {
     "id": "test-hoops-weekly",
     "name": "Test Hoops Weekly",
     "url": "",
