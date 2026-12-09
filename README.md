@@ -47,6 +47,8 @@ Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.
 }
 ```
 
+`contact` can also be a list of contact objects when a release has more than one media contact. Links in body and about text can be `[label](https://...)` or `[label](mailto:address)`.
+
 `image` is optional. Put the file in `releases/images/` (JPG, PNG or WebP). It shows on the release page, as a thumbnail in lists, and as the LinkedIn preview image. Images uploaded through the form are saved to the "Asset Arena Wire Images" folder in Drive, with the link in the Sheet's Image column.
 
 `status` is `published` or `draft`. `category` is the main category and must match one in `config.json`. `more_categories` (up to two), `sports` and `topics` are optional and must match the lists in `config.json`; the release appears on every category page and feed it carries, and a sport or topic gets its own page and feed (`/sport/<slug>/`, `/topic/<slug>/`) once a published release uses it. The build fails on missing fields, duplicate slugs, bad dates, unknown categories, sports or topics, or any em or en dash.

@@ -113,7 +113,7 @@ def slugify(s):
 
 
 def inline(text):
-    """Escape text, then allow **bold** and [label](https://url) only."""
+    """Escape text, then allow **bold**, [label](https://url) and [label](mailto:address) only."""
     t = esc(text)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(
@@ -121,13 +121,20 @@ def inline(text):
         r'<a href="\2" target="_blank" rel="noopener">\1</a>',
         t,
     )
+    t = re.sub(r"\[([^\]]+)\]\((mailto:[^)\s@]+@[^)\s]+)\)", r'<a href="\2">\1</a>', t)
     return t
+
+
+def contact_list(r):
+    """A release's contact is one object or a list of them."""
+    c = r["contact"]
+    return [x for x in (c if isinstance(c, list) else [c]) if isinstance(x, dict)]
 
 
 def plain(text):
     """Inline markup stripped back to plain text, for sections partners paste."""
     t = re.sub(r"\*\*(.+?)\*\*", r"\1", str(text or ""))
-    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1", t)
+    return re.sub(r"\[([^\]]+)\]\(((?:https?://|mailto:)[^)\s]+)\)", r"\1", t)
 
 
 def rel_categories(r):
@@ -622,13 +629,17 @@ def build_release(cfg, r, preview=False):
         f'<h3>About {esc(a.get("name", ""))}</h3><p>{inline(a.get("text", ""))}</p>'
         for a in r.get("about", [])
     )
-    c = r["contact"]
-    contact_lines = [esc(c.get("name")), esc(c.get("organization"))]
-    if c.get("email"):
-        contact_lines.append(f'<a href="mailto:{esc(c["email"])}">{esc(c["email"])}</a>')
-    if c.get("phone"):
-        contact_lines.append(esc(c["phone"]))
-    contact = "<br>".join(x for x in contact_lines if x)
+    contacts = contact_list(r)
+    blocks = []
+    for c in contacts:
+        contact_lines = [esc(c.get("name")), esc(c.get("organization"))]
+        if c.get("email"):
+            contact_lines.append(f'<a href="mailto:{esc(c["email"])}">{esc(c["email"])}</a>')
+        if c.get("phone"):
+            contact_lines.append(esc(c["phone"]))
+        blocks.append("<br>".join(x for x in contact_lines if x))
+    contact = "<br><br>".join(blocks)
+    contact_heading = "Media contacts" if len(contacts) > 1 else "Media contact"
     paras = list(r["body"])
     first = paras[0] if paras else ""
     dateline = f'<span class="dateline">{esc(r.get("dateline", "").upper())}, {nice_date(r["_date"])} /Asset Arena Wire/</span> ' if r.get("dateline") else ""
@@ -683,7 +694,7 @@ def build_release(cfg, r, preview=False):
   {figure}
   <div class="release-body">{body_html}</div>
   <div class="release-about">{abouts}</div>
-  <div class="release-contact"><h3>Media contact</h3><p>{contact}</p></div>
+  <div class="release-contact"><h3>{contact_heading}</h3><p>{contact}</p></div>
   <div class="tags">{tags}</div>
   <div class="share">
     <a class="btn btn-ghost" href="https://www.linkedin.com/sharing/share-offsite/?url={esc(cfg['base_url'].rstrip('/') + '/news/' + r['slug'] + '/')}" target="_blank" rel="noopener">Share on LinkedIn</a>
@@ -928,10 +939,11 @@ def release_html_abs(cfg, r, link=None):
         parts.append(f"<p>{dateline if n == 0 else ''}{inline(para)}</p>")
     for a in r.get("about", []):
         parts.append(f'<h3>About {esc(a.get("name", ""))}</h3><p>{inline(a.get("text", ""))}</p>')
-    c = r["contact"]
-    contact = ", ".join(esc(x) for x in (c.get("name"), c.get("organization"), c.get("email"), c.get("phone")) if x)
+    contacts = contact_list(r)
+    contact = "; ".join(", ".join(esc(x) for x in (c.get("name"), c.get("organization"), c.get("email"), c.get("phone")) if x) for c in contacts)
     if contact:
-        parts.append(f"<p><strong>Media contact:</strong> {contact}</p>")
+        label = "Media contacts" if len(contacts) > 1 else "Media contact"
+        parts.append(f"<p><strong>{label}:</strong> {contact}</p>")
     link = link or f"{base}/news/{r['slug']}/"
     parts.append(f'<p>Originally published on <a href="{esc(link)}">{esc(cfg["site_name"])}</a>.</p>')
     return "".join(parts)

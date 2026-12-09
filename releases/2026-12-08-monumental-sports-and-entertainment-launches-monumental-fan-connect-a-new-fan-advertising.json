@@ -42,12 +42,20 @@
       "text": "Yieldmo Sports is the dedicated sports business of Yieldmo, an advertising platform powered by creative technology and AI. Built for brands, publishers, teams, leagues, and rights holders, Yieldmo Sports combines contextual intelligence, audience insights, and high-impact creative to connect brands with fans around the athletes, teams, and stories they follow. Through its YMax.ai platform and publisher relationships, Yieldmo helps brands extend sports and media investments across CTV, OLV, in-app, audio, DOOH/in-venue, and all forms of media, enabling sports organizations to build fan media networks, and gives publishers new ways to engage audiences and generate revenue. Its purpose-built solutions turn fan passion into measurable media opportunities beyond game day and owned channels."
     }
   ],
-  "contact": {
-    "name": "Todd Grasley",
-    "organization": "Yieldmo",
-    "email": "tgrasley@yieldmo.com",
-    "phone": "407.873.5503"
-  },
+  "contact": [
+    {
+      "name": "Kate Kizitaff",
+      "organization": "Monumental Sports & Entertainment",
+      "email": "kkizitaff@monumentalsports.com",
+      "phone": "856.513.5665"
+    },
+    {
+      "name": "Todd Grasley",
+      "organization": "Yieldmo",
+      "email": "tgrasley@yieldmo.com",
+      "phone": "407.873.5503"
+    }
+  ],
   "tags": [
     "Monumental Fan Connect",
     "YMax.ai",
