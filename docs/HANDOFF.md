@@ -21,6 +21,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-09, David's Claude (Yieldmo release published)
+- Published the Monumental Fan Connect release (Yieldmo Sports, Todd Grasley) at David's request. Complimentary, as David offered Todd by email on 12/9 as a thank-you for Zoomifier, so no payment. Copy taken verbatim from Todd's FINAL APPROVED doc; date kept at 12/8 as Todd asked. Sports Tech plus Media & Sponsorship and Teams & Leagues, Hockey and Basketball, topic AI.
+- No preview was sent first, since Todd submitted the approved final copy. Sheet row still needs Status Published and the URL.
+
 ### 2026-12-09, Maayan's Claude (partner target list sync, sign-up walkthrough)
 - The twice daily dashboard refresh now keeps Maayan's partner target list (a Claude Sheet only she can open) in step with the Attio Partners list. Attio stages and next steps show on the sheet. When Maayan moves a row further along there (after a LinkedIn message or a call), the refresh moves the Attio entry forward with a next step that says "marked on the partner target list". Anyone David sends a first partner offer to by email gets added to the Partners list at Offer sent if they aren't on it yet.
 - The refresh now counts an email toward a partner's stage only when it is about that partner's outlet, gives a partner form sign-up its research doc and profile right away, like a yes, and converts form sign-up times from US Pacific (the form logs Pacific time) to Israel dates.
