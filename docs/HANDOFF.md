@@ -20,6 +20,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-09, Maayan's Claude (partner target list sync, sign-up walkthrough)
+- The twice daily dashboard refresh now keeps Maayan's partner target list (a Claude Sheet only she can open) in step with the Attio Partners list. Attio stages and next steps show on the sheet. When Maayan moves a row further along there (after a LinkedIn message or a call), the refresh moves the Attio entry forward with a next step that says "marked on the partner target list". Anyone David sends a first partner offer to by email gets added to the Partners list at Offer sent if they aren't on it yet.
+- The refresh now counts an email toward a partner's stage only when it is about that partner's outlet, and a partner form sign-up gets its research doc and profile right away, like a yes.
+- Maayan is walking through partner sign-up as CapSignal Sports on the real form, so David will get a form email for it. PR #20 adds an unlisted "Test Hoops Weekly" partner to show a section page with a release ready. If it is merged, leave it: Maayan's Claude takes it down after the walkthrough.
+
 ### 2026-12-09, Maayan's Claude (Attio Free plan, email notes)
 - The Attio Pro trial ends around 12/14. David will pick the Free plan, which only shares email subject lines with the workspace. Plus (about $900 a year for both seats) waits until wire revenue covers it and David's osek murshe is set up.
 - Wrote `docs/EMAIL_TO_ATTIO.md`: a daily task for David's Claude that copies wire emails into Attio as notes ("Email: <subject> (<date>)"), read only, with a duplicate check. Added it to Open items.
