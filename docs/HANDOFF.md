@@ -21,6 +21,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-09, David's Claude (Monumental fixes from Todd)
+- Todd flagged raw `(mailto:...)` text on the Monumental page. The build only linked https links, so `inline()` now also renders `[label](mailto:address)`.
+- `contact` in a release can now be a list. Monumental lists Kate Kizitaff (MSE) and Todd Grasley; the box is headed "Media contacts" when there are several. README updated.
+
 ### 2026-12-09, David's Claude (Monumental image)
 - Padded the Monumental x Yieldmo banner to 1920x1005 with white above and below, so the 16:10 list thumbnails and the LinkedIn preview show both logos instead of cropping them. Tip: very wide images get cropped in lists; pad them to about 1.9:1.
 
