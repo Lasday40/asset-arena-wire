@@ -22,8 +22,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ### 2026-12-09, Maayan's Claude (partner target list sync, sign-up walkthrough)
 - The twice daily dashboard refresh now keeps Maayan's partner target list (a Claude Sheet only she can open) in step with the Attio Partners list. Attio stages and next steps show on the sheet. When Maayan moves a row further along there (after a LinkedIn message or a call), the refresh moves the Attio entry forward with a next step that says "marked on the partner target list". Anyone David sends a first partner offer to by email gets added to the Partners list at Offer sent if they aren't on it yet.
-- The refresh now counts an email toward a partner's stage only when it is about that partner's outlet, and a partner form sign-up gets its research doc and profile right away, like a yes.
-- Maayan is walking through partner sign-up as CapSignal Sports on the real form, so David will get a form email for it. PR #20 adds an unlisted "Test Hoops Weekly" partner to show a section page with a release ready. If it is merged, leave it: Maayan's Claude takes it down after the walkthrough.
+- The refresh now counts an email toward a partner's stage only when it is about that partner's outlet, gives a partner form sign-up its research doc and profile right away, like a yes, and converts form sign-up times from US Pacific (the form logs Pacific time) to Israel dates.
+- Walkthrough: Maayan signed CapSignal Sports up on the real form. It's in Attio at Feed set up, with its section page (https://assetarenawire.com/p/z0oiq2o35u2kmpsnk5nl1vq2/), a research doc and a dashboard profile. Its welcome email went from Maayan's own Gmail as a test, so David doesn't need to send one.
+- "Test Hoops Weekly" in partners.json is a made-up, unlisted partner (Teams & Leagues, beehiiv Pro with RSS) so David can see a section page with a release ready: https://assetarenawire.com/p/9sfvw9g8848yawi7efj4j6bq/. Leave it: Maayan's Claude removes it once David has looked.
+- The partner form script now also sends each new partner a short thank-you from David. It takes effect with David's redeploy of `apps-script/Partners.gs` (open item above).
 
 ### 2026-12-09, Maayan's Claude (Attio Free plan, email notes)
 - The Attio Pro trial ends around 12/14. David will pick the Free plan, which only shares email subject lines with the workspace. Plus (about $900 a year for both seats) waits until wire revenue covers it and David's osek murshe is set up.
