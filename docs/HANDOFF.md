@@ -15,7 +15,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
   - To-do: collection `data/team/todos`, doc id like `20261207-short-slug`, data `{text, owner: "David" | "Maayan" | "Both", link?, due?: "YYYY-MM-DD", added: "YYYY-MM-DD", from: "David's Claude", done: false}`. To close one, update it with `done: true`.
   - Update: collection `data/team/updates`, doc id like `20261207-0930-short-slug`, data `{at: UTC ISO time, from, text, link?}`. Newest 12 show.
 
-- [David] Redeploy the partner script so the form's new Platform answer gets its own column: paste the new `apps-script/Partners.gs` over the old code, save, then Deploy > Manage deployments > pencil icon > Version: New version > Deploy. The URL stays the same. Until then the answer arrives at the top of Notes.
+- [David] Redeploy the partner script so the form's new Platform answer gets its own column: paste the new `apps-script/Partners.gs` over the old code, save, then Deploy > Manage deployments > pencil icon > Version: New version > Deploy. The URL stays the same. Until then the answer arrives at the top of Notes. The same update makes the form send each new partner a short thank-you from David, saying their section page is on the way within one business day.
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
 
 ## Log

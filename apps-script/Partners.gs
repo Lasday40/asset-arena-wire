@@ -11,6 +11,9 @@
 // Updating this script later (for example after a new column): paste ALL of it over the old
 // code and save, then Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
 // The /exec URL stays the same, so nothing changes in config.json.
+//
+// Each sign-up emails David (cc Maayan) with the details, and sends the partner a short
+// thank-you from David saying their section page is on the way.
 
 var SHEET_ID = '1ult7sPwjQpgynWqjk26yEU_Flys8TmLpR5NsgKDOjGg';
 var NOTIFY_EMAIL = 'david@assetarenawire.com';
@@ -88,6 +91,39 @@ function doPost(e) {
       });
     } catch (mailErr) {
       // The row is saved already; a mail failure must not lose the sign-up.
+    }
+
+    // A short thank-you to the partner, so they know their section page is on the way.
+    // It comes from the account that runs this script, as David, and replies go to David.
+    var partnerEmail = String(p.email || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partnerEmail)) {
+      try {
+        var first = String(p.name || '').trim().split(/\s+/)[0] || 'there';
+        var pub = String(p.publication || '').trim() || 'your newsletter';
+        MailApp.sendEmail({
+          to: partnerEmail,
+          name: 'David Lasday',
+          replyTo: NOTIFY_EMAIL,
+          subject: 'Thanks for joining the Asset Arena Wire partner network',
+          body: [
+            'Hey ' + first + ',',
+            '',
+            'Thanks for signing ' + pub + ' up as an Asset Arena Wire partner!',
+            '',
+            "I'm setting up your section page now. It's a private page that always has the newest " +
+              'sports business press releases in your categories, ready to drop into your issue, with ' +
+              "the setup steps for your platform. You'll have it from me within one business day.",
+            '',
+            'If anything changes in the meantime, just reply to this email.',
+            '',
+            'David',
+            'Asset Arena Wire',
+            'https://assetarenawire.com/'
+          ].join('\n')
+        });
+      } catch (thanksErr) {
+        // Same as above: never lose a sign-up over an email.
+      }
     }
     return ContentService.createTextOutput('ok');
   } finally {
