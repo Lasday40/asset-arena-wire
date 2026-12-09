@@ -88,8 +88,8 @@
     ],
     "sports": [],
     "topics": [],
-    "platform": "beehiiv",
-    "format": "Weekly section",
+    "platform": "beehiiv-pro",
+    "format": "RSS feed",
     "cadence_days": 14,
     "style": "full",
     "joined": "2026-12-09"
