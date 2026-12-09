@@ -4,6 +4,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Open items
 
+- [David's Claude] LinkedIn posting plan is in the Drive doc "12.9.26 Asset Arena Wire: LinkedIn Posting Plan (for David)". When David asks: update his daily Buffer task to skip days with a Google Calendar all-day event starting "Sponsored post:", and schedule every post to his X channel too. Monday 12/14 (founding announcement) is the first protected day.
 - [David's Claude] Set up the daily "Wire emails to Attio" scheduled task on David's account, following `docs/EMAIL_TO_ATTIO.md`. Attio drops to the Free plan around 12/14, which only shares email subject lines, so this keeps partner and customer emails readable for Maayan, her digest and the dashboard. Do it as soon as David says go, before the trial ends.
 - [David's Claude] Partner offer drafts for 8 partners are saved as notes ("Asset Arena Wire partner offer: first look draft") on each person in Attio. Move them into David's Gmail drafts when he asks. Gabriel Oghughu and Yoni Frenkel go by LinkedIn. All 10 are in the Drive doc "12.4.26 Asset Arena Wire: Partner Outreach Drafts (first look)". Send before the public LinkedIn announcement on Sunday 12/6.
 - [David's Claude] Meeting follow-ups: David drafts these through you after each meeting. Mention the wire only where it fits (founding page for companies with news, partner page for media and communities). We'll refine the template from real examples, so note anything that worked here.
