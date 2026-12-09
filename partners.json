@@ -57,5 +57,23 @@
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-08"
+  },
+  {
+    "id": "test-hoops-weekly",
+    "name": "Test Hoops Weekly",
+    "url": "",
+    "description": "",
+    "listed": false,
+    "code": "9sfvw9g8848yawi7efj4j6bq",
+    "categories": [
+      "Teams & Leagues"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "beehiiv",
+    "format": "Weekly section",
+    "cadence_days": 14,
+    "style": "full",
+    "joined": "2026-12-09"
   }
 ]
