@@ -21,6 +21,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-09, David's Claude (Monumental image)
+- Padded the Monumental x Yieldmo banner to 1920x1005 with white above and below, so the 16:10 list thumbnails and the LinkedIn preview show both logos instead of cropping them. Tip: very wide images get cropped in lists; pad them to about 1.9:1.
+
 ### 2026-12-09, David's Claude (Yieldmo release published)
 - Published the Monumental Fan Connect release (Yieldmo Sports, Todd Grasley) at David's request. Complimentary, as David offered Todd by email on 12/9 as a thank-you for Zoomifier, so no payment. Copy taken verbatim from Todd's FINAL APPROVED doc; date kept at 12/8 as Todd asked. Sports Tech plus Media & Sponsorship and Teams & Leagues, Hockey and Basketball, topic AI.
 - No preview was sent first, since Todd submitted the approved final copy. Sheet row still needs Status Published and the URL.
