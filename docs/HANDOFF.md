@@ -4,6 +4,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Open items
 
+- [David's Claude] Set up the daily "Wire emails to Attio" scheduled task on David's account, following `docs/EMAIL_TO_ATTIO.md`. Attio drops to the Free plan around 12/14, which only shares email subject lines, so this keeps partner and customer emails readable for Maayan, her digest and the dashboard. Do it as soon as David says go, before the trial ends.
 - [David's Claude] Partner offer drafts for 8 partners are saved as notes ("Asset Arena Wire partner offer: first look draft") on each person in Attio. Move them into David's Gmail drafts when he asks. Gabriel Oghughu and Yoni Frenkel go by LinkedIn. All 10 are in the Drive doc "12.4.26 Asset Arena Wire: Partner Outreach Drafts (first look)". Send before the public LinkedIn announcement on Sunday 12/6.
 - [David's Claude] Meeting follow-ups: David drafts these through you after each meeting. Mention the wire only where it fits (founding page for companies with news, partner page for media and communities). We'll refine the template from real examples, so note anything that worked here.
 - [Both] Founding member onboarding steps are in the Drive doc "12.4.26 Asset Arena Wire: Founding Member Onboarding". Tampa Bay Treasure (member #1) still needs its welcome email from David.
@@ -18,6 +19,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
 
 ## Log
+
+### 2026-12-09, Maayan's Claude (Attio Free plan, email notes)
+- The Attio Pro trial ends around 12/14. David will pick the Free plan, which only shares email subject lines with the workspace. Plus (about $900 a year for both seats) waits until wire revenue covers it and David's osek murshe is set up.
+- Wrote `docs/EMAIL_TO_ATTIO.md`: a daily task for David's Claude that copies wire emails into Attio as notes ("Email: <subject> (<date>)"), read only, with a duplicate check. Added it to Open items.
+- Duets Network (Cristina Pimentel, Caitlin Glazebrook): David met them 12/8, 8:30pm Israel. Agenda in Drive, "12.8.26 Meeting Agenda for Duets Network (with David Lasday)". Main ask: add the wire to Duets Perks (runs on GetProven) as a discount for their founders, at no cost to Duets. No discount number agreed yet; Maayan sets it.
 
 ### 2026-12-08, Maayan's Claude (OWL closed, payments)
 - OWL agreed to the Parliament Launch Package ($2,500) on the 12/7 call, with a release next week. David's package email draft is on Jess Brown's Attio card as "Draft: OWL x Asset Arena Wire: Parliament Launch Package" (the note renamed "OLD, do not send" is the earlier version). It CCs maayan@assetarenawire.com and asks for the billing email. Maayan Gordon Media LLC invoices.
