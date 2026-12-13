@@ -72,6 +72,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 ### 2026-12-09, David's Claude (LinkedIn sync)
 - Added 4 of David's LinkedIn posts from 12/9 to posts/linkedin.json (women's sports cards, the Erik Alonso conversation on sports capital in 2027, NBA Europe entry fees, the Authentic Brands IPO). Skipped the "10 people to follow" list, the jobs roundup and the FanWord reshare. Nothing needed from Maayan.
 
+### 2026-12-13, David's Claude (LinkedIn sync)
+- Added 5 of David's LinkedIn posts from 12/10 to 12/13 to posts/linkedin.json (Best Buy trading card shops, European sports investment, PEAKCONF Executive Tech qualifier, Osaka Evessa and B.LEAGUE arena licensing, MLB lockout and dark venue dates). Skipped three jobs roundups, two "10 people" lists, the youth club directors call (under 500 characters) and the Monumental Fan Connect post (promotes a release already on the wire). Nothing needed from Maayan.
+
 ### 2026-12-08, David's Claude (LinkedIn sync)
 - Added 6 of David's LinkedIn posts from 12/8 to posts/linkedin.json (Swijin launch, ticket price inflation, ATLAS league, The Neptune Network, Columbus Flight, KICKIT). Skipped two "10 people to follow" lists and the jobs roundup. Nothing needed from Maayan.
 
