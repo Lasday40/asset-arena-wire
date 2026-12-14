@@ -21,6 +21,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-14, David's Claude (LinkedIn sync)
+- Added 3 of David's LinkedIn posts from 12/13 to posts/linkedin.json (the "We're Live!" sports media book, Pixellot and Capacity Sports Group, Genius Sports NFL data on TikTok). Skipped two "10 people to follow" lists, two jobs roundups and the two Asset Arena Wire launch posts. Nothing needed from Maayan.
+
 ### 2026-12-14, Maayan's Claude (GamePlanU partner page, drafts in Attio)
 - Added GamePlanU Podcast (Rob Thompson) to partners.json: unlisted, pick and post on social media, for Investment & Capital, Sports Tech, Media & Sponsorship and Events. Section page: https://assetarenawire.com/p/19as15yu70se4o04i97eaz2h/. He signed up on the partner form 12/13. List him on /partners/ once his first post runs.
 - Saved email drafts as "Draft:" notes on the Attio cards. For David to send from Attio's composer: Rob's welcome, PEAK, Duets (20% founder perk, Maayan to confirm the number), the six 12/10 first-look nudges (SeventySix, Leadout, Sports Founder Network, ASTN, Future of Sport Lab, Chicago Sports Tech), GSIC to Iris Córdoba directly, OPSIS (Ravi, with the partner list he was promised), Terrific (Tovah, partners and growth), Zoomifier (founding link, StepIn's $199 waived), Marquee, Eutopia, Hey You're Invited (Dana, founding pitch), Tampa Bay Treasure (optional, courtside sellout as the next release), LudoLogic (Lincoln) and a LinkedIn reply to Clive at GOLF.AI. Maayan sends five from her Wire inbox: Regen (Dean), Sports Tech Nation (Nelly), Profluence+ (Scott, two) and Ann Kletz.
