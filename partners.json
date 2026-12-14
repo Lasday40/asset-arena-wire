@@ -93,5 +93,26 @@
     "cadence_days": 14,
     "style": "full",
     "joined": "2026-12-09"
+  },
+  {
+    "id": "gameplanu-podcast",
+    "name": "GamePlanU Podcast",
+    "url": "https://www.youtube.com/@thegameplanu",
+    "description": "Rob Thompson's podcast on sports innovation, athlete entrepreneurship and investment.",
+    "listed": false,
+    "code": "19as15yu70se4o04i97eaz2h",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "social",
+    "format": "Pick and post",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-14"
   }
 ]

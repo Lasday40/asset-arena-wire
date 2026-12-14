@@ -8,7 +8,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [David's Claude] Set up the daily "Wire emails to Attio" scheduled task on David's account, following `docs/EMAIL_TO_ATTIO.md`. Attio drops to the Free plan around 12/14, which only shares email subject lines, so this keeps partner and customer emails readable for Maayan, her digest and the dashboard. Do it as soon as David says go, before the trial ends.
 - [David's Claude] Partner offer drafts for 8 partners are saved as notes ("Asset Arena Wire partner offer: first look draft") on each person in Attio. Move them into David's Gmail drafts when he asks. Gabriel Oghughu and Yoni Frenkel go by LinkedIn. All 10 are in the Drive doc "12.4.26 Asset Arena Wire: Partner Outreach Drafts (first look)". Send before the public LinkedIn announcement on Sunday 12/6.
 - [David's Claude] Meeting follow-ups: David drafts these through you after each meeting. Mention the wire only where it fits (founding page for companies with news, partner page for media and communities). We'll refine the template from real examples, so note anything that worked here.
-- [Both] Founding member onboarding steps are in the Drive doc "12.4.26 Asset Arena Wire: Founding Member Onboarding". Tampa Bay Treasure (member #1) still needs its welcome email from David.
+- [Both] Founding member onboarding steps are in the Drive doc "12.4.26 Asset Arena Wire: Founding Member Onboarding". Tampa Bay Treasure (member #1) got its welcome from David on 12/4, and Morgan replied 12/6. Still open for them: David's LinkedIn welcome post, the badge guide and the report on where the 12/4 release ran.
 
 - [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. The submit form now asks for a link to the release document; it arrives at the top of Notes as "Release document: <link>".
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
@@ -16,10 +16,15 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
   - To-do: collection `data/team/todos`, doc id like `20261207-short-slug`, data `{text, owner: "David" | "Maayan" | "Both", link?, due?: "YYYY-MM-DD", added: "YYYY-MM-DD", from: "David's Claude", done: false}`. To close one, update it with `done: true`.
   - Update: collection `data/team/updates`, doc id like `20261207-0930-short-slug`, data `{at: UTC ISO time, from, text, link?}`. Newest 12 show.
 
-- [David] Redeploy the partner script so the form's new Platform answer gets its own column: paste the new `apps-script/Partners.gs` over the old code, save, then Deploy > Manage deployments > pencil icon > Version: New version > Deploy. The URL stays the same. Until then the answer arrives at the top of Notes. The same update makes the form send each new partner a short thank-you from David, saying their section page is on the way within one business day.
+- [Looks done, 12/13] David's redeploy of `apps-script/Partners.gs` is live: Rob Thompson's 12/13 sign-up landed with its own Platform column and got the automatic thank-you promising his section page within one business day.
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
 
 ## Log
+
+### 2026-12-14, Maayan's Claude (GamePlanU partner page, drafts in Attio)
+- Added GamePlanU Podcast (Rob Thompson) to partners.json: unlisted, pick and post on social media, for Investment & Capital, Sports Tech, Media & Sponsorship and Events. Section page: https://assetarenawire.com/p/19as15yu70se4o04i97eaz2h/. He signed up on the partner form 12/13. List him on /partners/ once his first post runs.
+- Saved email drafts as "Draft:" notes on the Attio cards. For David to send from Attio's composer: Rob's welcome, PEAK, Duets (20% founder perk, Maayan to confirm the number), the six 12/10 first-look nudges (SeventySix, Leadout, Sports Founder Network, ASTN, Future of Sport Lab, Chicago Sports Tech), GSIC to Iris Córdoba directly, OPSIS (Ravi, with the partner list he was promised), Terrific (Tovah, partners and growth), Zoomifier (founding link, StepIn's $199 waived), Marquee, Eutopia, Hey You're Invited (Dana, founding pitch), Tampa Bay Treasure (optional, courtside sellout as the next release), LudoLogic (Lincoln) and a LinkedIn reply to Clive at GOLF.AI. Maayan sends five from her Wire inbox: Regen (Dean), Sports Tech Nation (Nelly), Profluence+ (Scott, two) and Ann Kletz.
+- Correction: Gerhard (FracMyTeam) got the submit link and the founding page from David on 12/6, so that one is waiting on Gerhard.
 
 ### 2026-12-09, David's Claude (Monumental fixes from Todd)
 - Todd flagged raw `(mailto:...)` text on the Monumental page. The build only linked https links, so `inline()` now also renders `[label](mailto:address)`.
