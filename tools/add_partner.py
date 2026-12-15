@@ -6,12 +6,15 @@ Usage:
       --categories "Investment & Capital,Sports Tech" --platform beehiiv --format "Weekly section" \
       [--id capsignal-sports] [--sports "Basketball"] [--topics "College"] [--cadence 7] \
       [--style full|compact] [--title "Section heading"] [--note "Line under the section"] \
-      [--description "One line about their readers"] [--listed]
+      [--description "One line about their readers"] [--listed] \
+      [--type newsletter|podcast|site|community|media] [--logo https://... or assets/partners/<id>.png]
 
 Lists are comma separated and must match config.json. --platform is one of the PLATFORMS
 keys in build.py (beehiiv-pro, beehiiv, substack, mailchimp, kit, ghost, wordpress,
 linkedin, social, other). --listed shows them on the public /partners/ page, which needs
---url and --description.
+--url and --description. --type and --logo shape their card there: the type label, and a
+logo (an https link to their own logo, or a file saved under assets/partners/). Without a
+logo the card shows their initials.
 
 It writes a random unlisted code and prints the partner's section page and feed link.
 Both go live after the change is merged and deployed (about a minute).
@@ -56,6 +59,8 @@ def main(argv):
     ap.add_argument("--style", default="full", choices=list(build.SECTION_STYLES))
     ap.add_argument("--title", default="")
     ap.add_argument("--note", default="")
+    ap.add_argument("--type", default="", choices=[""] + list(build.PARTNER_TYPES))
+    ap.add_argument("--logo", default="")
     a = ap.parse_args(argv)
 
     partners = json.loads(PARTNERS.read_text(encoding="utf-8")) if PARTNERS.exists() else []
@@ -68,6 +73,8 @@ def main(argv):
         "url": a.url,
         "description": a.description,
         "listed": a.listed,
+        "type": a.type,
+        "logo": a.logo,
         "code": "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(24)),
         "categories": names(a.categories),
         "sports": names(a.sports),

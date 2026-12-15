@@ -47,6 +47,16 @@ CODE_RE = re.compile(r"^[a-z0-9]{20,64}$")
 LIVE = {"sports": set(), "topics": set()}  # sports and topics with a published release get a page and feed
 PARTNER_FORMATS = ("RSS feed", "Weekly section", "Pick and post")
 SECTION_STYLES = ("full", "compact")
+# Partner types for the /partners/ cards: label on the card, the group it sits in once the
+# page has PARTNER_SECTIONS_AT or more listed partners, and the line at the bottom of the card.
+PARTNER_TYPES = {
+    "newsletter": ("Newsletter", "Newsletters", "Read the newsletter"),
+    "podcast": ("Podcast", "Podcasts and video", "Watch the show"),
+    "site": ("News site", "News sites", "Visit the site"),
+    "community": ("Community", "Communities and media", "Visit the community"),
+    "media": ("Media brand", "Communities and media", "Visit the site"),
+}
+PARTNER_SECTIONS_AT = 9  # group the partner cards by type once this many partners are listed
 DEFAULT_SECTION_TITLE = "Press releases via Asset Arena Wire"
 DEFAULT_SECTION_NOTE = "Press releases supplied by the companies named, via Asset Arena Wire."
 
@@ -284,6 +294,11 @@ def load_partners(cfg):
             errors.append(f"{name}: format must be one of {', '.join(PARTNER_FORMATS)}")
         if p.get("style", "full") not in SECTION_STYLES:
             errors.append(f"{name}: style must be full or compact")
+        if p.get("type") and p["type"] not in PARTNER_TYPES:
+            errors.append(f"{name}: type must be one of {', '.join(PARTNER_TYPES)}")
+        logo = p.get("logo", "")
+        if logo and not (logo.startswith("https://") or (ROOT / logo).is_file()):
+            errors.append(f"{name}: logo must be an https link or a file in this repo, like assets/partners/{p['id']}.png")
         cadence = p.get("cadence_days", 7)
         if not isinstance(cadence, int) or not 1 <= cadence <= 31:
             errors.append(f"{name}: cadence_days must be a whole number from 1 to 31")
@@ -1321,6 +1336,70 @@ def build_setup_page(cfg):
                 rel=rel, body=body, path="setup/", extra_head='<meta name="robots" content="noindex, nofollow">')
 
 
+def partner_initials(name):
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", name) if w and w.lower() not in ("the", "and", "of", "with")]
+    if len(words) == 1:  # one word, like GamePlanU360: use its capitals
+        caps = re.findall(r"[A-Z]", words[0])
+        return ("".join(caps[:2]) or words[0][:2]).upper()
+    return "".join(w[0] for w in words[:2]).upper() or "?"
+
+
+def partner_card(p, rel):
+    """One card on /partners/: logo (or initials), type, name, who it's for, what it carries."""
+    label, _, cta = PARTNER_TYPES.get(p.get("type", ""), ("Partner", "More partners", "Visit"))
+    logo = p.get("logo", "")
+    src = logo if logo.startswith("https://") else (f"{rel}{logo}" if logo else "")
+    initials = esc(partner_initials(p["name"]))
+    if src:
+        logo_html = (f'<div class="pcard-logo"><img src="{esc(src)}" alt="" loading="lazy" '
+                     f'onerror="this.parentNode.classList.add(\'mono\');this.remove()"><span>{initials}</span></div>')
+    else:
+        logo_html = f'<div class="pcard-logo mono"><span>{initials}</span></div>'
+    covers = list(p.get("categories", [])) + list(p.get("topics", [])) + list(p.get("sports", []))
+    cats = "".join(f"<li>{esc(c)}</li>" for c in covers)
+    return f"""<article class="pcard">
+  <div class="pcard-top">{logo_html}<div><p class="pcard-type">{esc(label)}</p><h3><a href="{esc(p['url'])}" target="_blank" rel="noopener">{esc(p['name'])}</a></h3></div></div>
+  <p class="pcard-desc">{esc(p.get('description', ''))}</p>
+  {f'<ul class="pcard-cats" aria-label="Categories it carries">{cats}</ul>' if cats else ''}
+  <span class="pcard-link" aria-hidden="true">{esc(cta)} &rarr;</span>
+</article>"""
+
+
+def partner_join_card(join_href):
+    return f"""<a class="pcard pcard-join" href="{esc(join_href)}">
+  <p class="pcard-type">Free to join</p>
+  <h3>Your newsletter, podcast or community here</h3>
+  <p class="pcard-desc">Pick your categories and get a ready-made section of sports business news for your readers.</p>
+  <span class="pcard-link">Become a partner &rarr;</span>
+</a>"""
+
+
+def partner_network_html(partners, rel, join_href):
+    """The partner cards. Grouped by type once PARTNER_SECTIONS_AT or more partners are listed."""
+    if not partners:
+        return '<p class="muted">Our first partners are joining this month. Join now and you\'ll be listed here from the start.</p>'
+    if len(partners) < PARTNER_SECTIONS_AT:
+        cards = "".join(partner_card(p, rel) for p in partners) + partner_join_card(join_href)
+        return f'<div class="pcards">{cards}</div>'
+    order = []
+    groups = {}
+    for p in partners:
+        g = PARTNER_TYPES.get(p.get("type", ""), (None, "More partners", None))[1]
+        if g not in groups:
+            groups[g] = []
+            order.append(g)
+        groups[g].append(p)
+    wanted = [t[1] for t in PARTNER_TYPES.values()] + ["More partners"]
+    order.sort(key=lambda g: wanted.index(g) if g in wanted else len(wanted))
+    out = []
+    for i, g in enumerate(order):
+        cards = "".join(partner_card(p, rel) for p in groups[g])
+        if i == len(order) - 1:
+            cards += partner_join_card(join_href)
+        out.append(f'<div class="pnet-group"><h3 class="pnet-group-h">{esc(g)} <span>{len(groups[g])}</span></h3><div class="pcards">{cards}</div></div>')
+    return "".join(out)
+
+
 def build_partners_page(cfg, partners=()):
     rel = "../"
     base = cfg["base_url"].rstrip("/")
@@ -1346,15 +1425,9 @@ def build_partners_page(cfg, partners=()):
     ]
     rules_html = "".join(f"<li>{esc(r)}</li>" for r in rules)
     partners = [p for p in partners if p.get("listed")]
-    if partners:
-        plist = "".join(
-            f'<li><a href="{esc(p["url"])}" target="_blank" rel="noopener"><b>{esc(p["name"])}</b></a>'
-            + (f'<br><span class="muted">{esc(p.get("description", ""))}</span>' if p.get("description") else "")
-            + "</li>" for p in partners)
-        partner_block = f'<ul class="partner-list">{plist}</ul>'
-    else:
-        partner_block = '<p class="muted">Our first partners are joining this month. Join now and you\'ll be listed here from the start.</p>'
     mail = f"{rel}partners/join/index.html"
+    network = partner_network_html(partners, rel, mail)
+    count = f'<span class="pnet-count">{len(partners)} partner{"s" if len(partners) != 1 else ""}</span>' if partners else ""
     body = f"""
 <section class="hero">
   <div class="wrap">
@@ -1366,14 +1439,22 @@ def build_partners_page(cfg, partners=()):
   </div>
 </section>
 
-<section class="section">
+<section class="section pnet">
+  <div class="wrap">
+    <div class="section-head"><h2>The partner network</h2>{count}</div>
+    <p class="section-intro pnet-intro">Newsletters, podcasts and communities that bring Asset Arena Wire news to their readers, each in the categories they choose.</p>
+    {network}
+  </div>
+</section>
+
+<section class="section alt">
   <div class="wrap">
     <div class="section-head"><h2>What you get</h2></div>
     <div class="features">{feat_html}</div>
   </div>
 </section>
 
-<section class="section alt">
+<section class="section">
   <div class="wrap">
     <div class="section-head"><h2>Pick your categories</h2></div>
     <div class="chips">{cats}</div>
@@ -1382,16 +1463,10 @@ def build_partners_page(cfg, partners=()):
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap founding-grid">
-    <div>
-      <h2 class="form-h">The ground rules</h2>
-      <ul class="notes">{rules_html}</ul>
-    </div>
-    <div>
-      <h2 class="form-h">Our partners</h2>
-      {partner_block}
-    </div>
+<section class="section alt">
+  <div class="wrap narrow">
+    <h2 class="form-h">The ground rules</h2>
+    <ul class="notes">{rules_html}</ul>
   </div>
 </section>
 
