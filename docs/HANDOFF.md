@@ -23,6 +23,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (partners page)
+- Listed CapSignal Sports and GamePlanU Podcast (Rob Thompson) on /partners/ at Maayan's request, so the page shows five of the six partners and matches the "six partners in our first 10 days" line in her emails. GamePlanU goes up now rather than after his first post. CapSignal's description comes from its site.
+- Leadout Innovation (said yes 12/14) isn't in partners.json yet. List it once it's set up through the usual onboarding (`tools/add_partner.py`, section page, welcome), ahead of its newsletter launch in January.
+- Nothing needed from David's Claude.
+
 ### 2026-12-15, Maayan's Claude (setup page badge steps)
 - The wire's LinkedIn company page is https://www.linkedin.com/company/asset-arena-wire/ (now `linkedin_page` in config.json). The setup page's badge section now walks members through adding "Founding Member, Asset Arena Wire" to their LinkedIn Experience linked to that page (with a copy-ready description), featuring their post, and using the badge on their site, email signature and press kit. The collaborator step links the page too.
 

@@ -62,8 +62,8 @@
     "id": "capsignal-sports",
     "name": "CapSignal Sports",
     "url": "https://capsignalsports.com/",
-    "description": "",
-    "listed": false,
+    "description": "A newsletter every other Wednesday with capital insights for early-stage sports founders, from pre-seed to Series A.",
+    "listed": true,
     "code": "z0oiq2o35u2kmpsnk5nl1vq2",
     "categories": [
       "Investment & Capital"
@@ -99,7 +99,7 @@
     "name": "GamePlanU Podcast",
     "url": "https://www.youtube.com/@thegameplanu",
     "description": "Rob Thompson's podcast on sports innovation, athlete entrepreneurship and investment.",
-    "listed": false,
+    "listed": true,
     "code": "19as15yu70se4o04i97eaz2h",
     "categories": [
       "Investment & Capital",
