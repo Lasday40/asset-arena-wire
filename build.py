@@ -415,7 +415,56 @@ FONTS = (
 )
 
 
-def page(cfg, *, title, description, rel, body, path, og_type="website", extra_head="", og_image=None):
+# ---------------------------------------------------------------- release tracking
+
+# Counts views and clicks out on release pages, and partner copies on section pages, for release
+# reports. Hits go to the Members script (config "members_endpoint") into the Hits tab of the
+# Members sheet. No cookies: a random id in localStorage counts unique visitors.
+TRACK_JS = r"""
+(function () {
+  var E = __ENDPOINT__, T = __TRACK__;
+  if (!E || !navigator.sendBeacon) return;
+  var ua = navigator.userAgent || '';
+  if (navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit/i.test(ua)) return;
+  var vid = '';
+  try {
+    vid = localStorage.getItem('aaw_v');
+    if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('aaw_v', vid); }
+  } catch (e) {}
+  var q = new URLSearchParams(location.search), ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ref === location.hostname) ref = '';
+  function send(o) {
+    o.action = 'hit'; o.page = location.pathname; o.v = vid; o.ref = ref;
+    o.source = q.get('utm_source') || ''; o.medium = q.get('utm_medium') || '';
+    try { navigator.sendBeacon(E, JSON.stringify(o)); } catch (e) {}
+  }
+  window.aawHit = send;
+  if (T.kind !== 'release') return;
+  var seen = false;
+  try { seen = sessionStorage.getItem('aaw_seen' + location.pathname); sessionStorage.setItem('aaw_seen' + location.pathname, '1'); } catch (e) {}
+  if (!seen) send({kind: 'view', release: T.slug});
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.hostname === location.hostname || !/^https?:$/.test(u.protocol)) return;
+    send({kind: 'click', release: T.slug, target: u.href.slice(0, 300)});
+  }, true);
+})();
+"""
+
+
+def track_script(cfg, track):
+    """The tracking snippet for a page, or "" when there is no endpoint."""
+    endpoint = cfg.get("members_endpoint", "")
+    if not endpoint:
+        return ""
+    js = TRACK_JS.replace("__ENDPOINT__", json.dumps(endpoint)).replace("__TRACK__", json.dumps(track))
+    return "<script>" + js.replace("</", "<\\/") + "</script>"
+
+
+def page(cfg, *, title, description, rel, body, path, og_type="website", extra_head="", og_image=None, tail=""):
     canonical = cfg["base_url"].rstrip("/") + "/" + path
     og_image = og_image or cfg["base_url"].rstrip("/") + "/assets/asset-arena-wire-icon.png"
     card = "summary_large_image" if "/images/" in og_image else "summary"
@@ -477,6 +526,7 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
   </div>
   <div class="wrap fine">Releases are supplied by the organizations named in them and reviewed before publishing. &copy; {date.today().year} Asset Arena.</div>
 </footer>
+{tail}
 </body>
 </html>
 """
@@ -739,7 +789,8 @@ def build_release(cfg, r, preview=False):
                     path=f"preview/{r['preview_token']}/", og_type="article",
                     extra_head='<meta name="robots" content="noindex, nofollow">', og_image=og_image)
     return page(cfg, title=r["headline"], description=desc, rel=rel, body=body,
-                path=f"news/{r['slug']}/", og_type="article", extra_head=extra, og_image=og_image)
+                path=f"news/{r['slug']}/", og_type="article", extra_head=extra, og_image=og_image,
+                tail=track_script(cfg, {"kind": "release", "slug": r["slug"]}))
 
 
 def tag_chip(rel, kind, name):
@@ -1706,6 +1757,10 @@ SECTION_JS = r"""
     setTimeout(() => { btn.textContent = was; }, 1600);
   }
   function say(text) { $('copy-status').textContent = text; }
+  // Tells release reports which releases this partner picked for an issue.
+  function logCopy(items) {
+    if (window.aawHit) window.aawHit({kind: 'copy', partner: D.partner, releases: items.map((it) => it.slug).join(' ')});
+  }
 
   $('mine').innerHTML = all.map((it, i) => (it.other ? '' : row(it, i))).join('') ||
     '<li class="pick-empty">No releases in your categories yet. Your first section starts with the first one.</li>';
@@ -1724,14 +1779,22 @@ SECTION_JS = r"""
     const t = e.target.closest ? e.target.closest('button') : null;
     if (!t) return;
     if (t.hasAttribute('data-link')) {
-      flash(t, await copyText(all[+t.getAttribute('data-link')].url));
+      const it = all[+t.getAttribute('data-link')];
+      const ok = await copyText(it.url);
+      flash(t, ok);
+      if (ok) logCopy([it]);
     } else if (t.hasAttribute('data-copy')) {
       flash(t, await copyText($(t.getAttribute('data-copy')).textContent));
     } else if (t.id === 'copy-section') {
       const items = chosen();
-      say(await copyRich(richHTML(items), plainText(items)) ? 'Section copied. Paste it into your post.' : 'Copy did not work in this browser. Select the preview and copy it instead.');
+      const ok = await copyRich(richHTML(items), plainText(items));
+      say(ok ? 'Section copied. Paste it into your post.' : 'Copy did not work in this browser. Select the preview and copy it instead.');
+      if (ok) logCopy(items);
     } else if (t.id === 'copy-html') {
-      say(await copyText(emailHTML(chosen())) ? 'HTML copied. Paste it into an HTML block.' : 'Copy did not work in this browser.');
+      const items = chosen();
+      const ok = await copyText(emailHTML(items));
+      say(ok ? 'HTML copied. Paste it into an HTML block.' : 'Copy did not work in this browser.');
+      if (ok) logCopy(items);
     }
   });
 })();
@@ -1761,6 +1824,7 @@ def section_item(cfg, r, utm):
         "sub": plain(r.get("subheadline", "")),
         "category": r["category"],
         "org": r["organization"]["name"],
+        "slug": r["slug"],
         "url": f"{base}/news/{r['slug']}/?{utm}",
     }
 
@@ -1781,6 +1845,7 @@ def build_partner_section(cfg, p, releases):
     feed_url = f"{base}/p/{p['code']}/feed.xml"
     data = {
         "title": title, "note": note, "wire": f"{base}/?{utm}", "style": p.get("style", "full"), "cadence": cadence,
+        "partner": p["id"],
         "mine": [section_item(cfg, r, utm) for r in mine],
         "others": [section_item(cfg, r, utm) for r in others],
     }
@@ -1840,7 +1905,8 @@ def build_partner_section(cfg, p, releases):
 <script type="application/json" id="section-data">{data_json}</script>
 <script>{SECTION_JS}</script>"""
     return page(cfg, title=f"{p['name']}: your Asset Arena Wire section", description=f"Asset Arena Wire press releases for {p['name']}.",
-                rel=rel, body=body, path=f"p/{p['code']}/", extra_head='<meta name="robots" content="noindex, nofollow">')
+                rel=rel, body=body, path=f"p/{p['code']}/", extra_head='<meta name="robots" content="noindex, nofollow">',
+                tail=track_script(cfg, {"kind": "partner"}))
 
 
 def load_terms():
