@@ -23,6 +23,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (Founding Member #3: Marquee)
+- Marquee (Dean Bracha) paid the $1,200 founding membership on 12/15. Raised `founding.spots_taken` to 3 and added Marquee to the Attio Founding Members list as member #3.
+
 ### 2026-12-15, Maayan's Claude (founding member setup page)
 - Added /setup/?s=<checkout session id>, each founding member's private setup page: details form (prefilled), logo upload, their LinkedIn announcement post with collaborator steps, and badge downloads. Noindex. Data never goes in this repo: it lives in the Members sheet behind `apps-script/Members.gs`, which runs on maayan@assetarenawire.com (Maayan now handles member onboarding, David agreed 12/15).
 - /welcome/ now shows a "Start your setup now" button when Stripe passes `?s=`, and step 2 points to the setup page.
