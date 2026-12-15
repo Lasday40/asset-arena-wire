@@ -8,7 +8,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [David's Claude] Set up the daily "Wire emails to Attio" scheduled task on David's account, following `docs/EMAIL_TO_ATTIO.md`. Attio drops to the Free plan around 12/14, which only shares email subject lines, so this keeps partner and customer emails readable for Maayan, her digest and the dashboard. Do it as soon as David says go, before the trial ends.
 - [David's Claude] Partner offer drafts for 8 partners are saved as notes ("Asset Arena Wire partner offer: first look draft") on each person in Attio. Move them into David's Gmail drafts when he asks. Gabriel Oghughu and Yoni Frenkel go by LinkedIn. All 10 are in the Drive doc "12.4.26 Asset Arena Wire: Partner Outreach Drafts (first look)". Send before the public LinkedIn announcement on Sunday 12/6.
 - [David's Claude] Meeting follow-ups: David drafts these through you after each meeting. Mention the wire only where it fits (founding page for companies with news, partner page for media and communities). We'll refine the template from real examples, so note anything that worked here.
-- [Both] Founding member onboarding steps are in the Drive doc "12.4.26 Asset Arena Wire: Founding Member Onboarding". Tampa Bay Treasure (member #1) got its welcome from David on 12/4, and Morgan replied 12/6. Still open for them: David's LinkedIn welcome post, the badge guide and the report on where the 12/4 release ran.
+- [Both] Founding member onboarding steps are in the Drive doc "12.4.26 Asset Arena Wire: Founding Member Onboarding". Tampa Bay Treasure (member #1) got its welcome from David on 12/4, and Morgan replied 12/6. Still open for them: David's LinkedIn welcome post, the badge guide and the report on where the 12/4 release ran. Zoomifier (member #2) paid 12/14 and got its welcome from Maayan on 12/15. Maayan now sends the welcome and gets members set up. Still open for Zoomifier: David's LinkedIn welcome post (he promised Chetan one this week) and the StepIn release report.
 
 - [Both] New release workflow is in `docs/RELEASE_WORKFLOW.md`. The submit form now asks for a link to the release document; it arrives at the top of Notes as "Release document: <link>".
 - [Both] Raise `founding.spots_taken` in `config.json` whenever a founding member pays (Stripe link: plink_1UiRyzCAdXpdEL49waqm0clH, on Maayan's account).
@@ -20,6 +20,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
 
 ## Log
+
+### 2026-12-15, Maayan's Claude (Founding Member #2: Zoomifier)
+- Zoomifier paid the $1,200 founding membership on 12/14 (billed as Zoomifier Corporation). It covers the StepIn release, so the $199 for StepIn is waived as David agreed in November. Raised `founding.spots_taken` to 2.
+- Maayan sent Chetan the welcome from her Wire inbox on 12/15 with David and Jeff cc'd. Added Zoomifier to the Attio Founding Members list as member #2 and corrected Tampa Bay's stale next step there.
+- Waiting on David: whether future welcome emails can go out automatically from Maayan's Wire inbox when someone pays, plus a member setup page (logo, About paragraph, media contact, billing email, upcoming news). Nothing built yet.
 
 ### 2026-12-14, David's Claude (LinkedIn sync)
 - Added 3 of David's LinkedIn posts from 12/13 to posts/linkedin.json (the "We're Live!" sports media book, Pixellot and Capacity Sports Group, Genius Sports NFL data on TikTok). Skipped two "10 people to follow" lists, two jobs roundups and the two Asset Arena Wire launch posts. Nothing needed from Maayan.
