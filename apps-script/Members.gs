@@ -216,7 +216,7 @@ function welcomeHtml_(r) {
     '<a href="' + link + '">' + link + '</a></p>' +
     '<p>As a Founding Member you get unlimited releases for the year, priority review and the Founding Member label on every release, and your founding rate stays locked in for as long as you\'re a member. Whenever you have news, just submit it at <a href="' + SITE + '/submit/">' + SITE + '/submit/</a> and we\'ll send you a private preview to approve before anything goes live.</p>' +
     '<p>And what\'s coming up for ' + esc(r['Company']) + ' over the next few months? We\'d love to get it all on our calendar so each announcement goes out right on time.</p>' +
-    '<p>With love and gratitude,<br>Maayan Gordon<br>Partner, Asset Arena Wire<br>' +
+    '<p>With love and gratitude,<br>Maayan Gordon<br>Partner, Strategy &amp; Growth at Asset Arena Wire<br>' +
     '<a href="https://www.linkedin.com/in/maayangordon/">Connect with Me on LinkedIn</a><br>' +
     '<a href="' + SITE + '/">assetarenawire.com</a></p></div>';
 }
