@@ -1103,6 +1103,44 @@ def build_founding_page(cfg):
                 rel=rel, body=body, path="founding/")
 
 
+def build_welcome_page(cfg):
+    """Thank you page Stripe sends founding members to after they pay.
+
+    Keep it current: when the member setup page exists, step 2 becomes a button to it,
+    and when the shareable Founding Member badge exists, add it to the included list.
+    """
+    rel = "../"
+    body = f"""
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Founding Member</p>
+    <h1>Welcome to Asset Arena Wire!</h1>
+    <p class="lede">You're officially a Founding Member. Thank you so much for joining us from the start.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>What happens next</h2></div>
+    <ol class="steps">
+      <li><span class="n">01</span><h3>Check your inbox</h3><p>Stripe sends your receipt right away. Maayan from our team will email you a personal welcome within one business day to get you set up.</p></li>
+      <li><span class="n">02</span><h3>Send us the basics</h3><p>Reply to that welcome with your logo (PNG), a short About paragraph about your company and your media contact. We'll use them on every release.</p></li>
+      <li><span class="n">03</span><h3>Send your first release</h3><p>Whenever you're ready. Dropping in a link to your release doc keeps all your formatting and links. We'll send you a private preview to approve before anything goes live.</p><p style="margin-top:14px"><a class="btn btn-accent" href="{rel}submit/index.html">Submit a release</a></p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap narrow">
+    <h2 class="form-h">What your membership includes</h2>
+    <p>Unlimited releases for a year, priority review, the Founding Member label on every release, distribution to our partner newsletters and communities, and a short report after every release. Your founding rate stays locked in for as long as you're a member.</p>
+    <p class="muted">Questions? Just reply to your welcome email. Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>.</p>
+  </div>
+</section>"""
+    return page(cfg, title="Welcome, Founding Member", description=f"Welcome to {cfg['site_name']}. Here's what happens next.",
+                rel=rel, body=body, path="welcome/", extra_head='<meta name="robots" content="noindex, nofollow">')
+
+
 def build_partners_page(cfg, partners=()):
     rel = "../"
     base = cfg["base_url"].rstrip("/")
@@ -1629,6 +1667,7 @@ def main(argv):
     if terms:
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
+    write(OUT / "welcome" / "index.html", build_welcome_page(cfg))
     write(OUT / "partners" / "index.html", build_partners_page(cfg, partners))
     write(OUT / "partners" / "join" / "index.html", build_partner_join(cfg))
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))
