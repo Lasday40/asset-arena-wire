@@ -1167,6 +1167,7 @@ function fill(m) {
   if (m.logo_url) { $('logo_have').hidden = false; }
   if (m.post) { $('post').value = m.post; $('post_ready').hidden = false; $('post_wait').hidden = true; }
   if (m.submitted) { $('saved_note').hidden = false; }
+  $('exp_desc').value = 'Founding Member of Asset Arena Wire, the press release wire built for sports business. ' + (m.company || 'We') + ' shares its news through the wire and its network of sports newsletters, podcasts and media sites.';
 }
 async function load() {
   if (!S || !ENDPOINT) { show('missing'); return; }
@@ -1210,6 +1211,10 @@ $('copy').addEventListener('click', async () => {
   catch (e) { $('post').select(); document.execCommand('copy'); $('copy').textContent = 'Copied!'; }
   setTimeout(() => $('copy').textContent = 'Copy post', 2000);
 });
+$('copy_exp').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('exp_desc').value); } catch (e) { $('exp_desc').select(); document.execCommand('copy'); }
+  $('copy_exp').textContent = 'Copied!'; setTimeout(() => $('copy_exp').textContent = 'Copy description', 2000);
+});
 $('open_li').addEventListener('click', () => {
   window.open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('post').value), '_blank', 'noopener');
 });
@@ -1224,6 +1229,7 @@ def build_setup_page(cfg):
     never in this public repo. The page only shows anything for a valid paid checkout id.
     """
     rel = "../"
+    LI_PAGE = cfg.get("linkedin_page", "https://www.linkedin.com/company/asset-arena-wire/")
     b = f"{rel}assets/badge/"
     badge_links = "".join(
         f'<li><img src="{b}founding-member-{n}-small.png" alt="" loading="lazy"><div><strong>{label}</strong><br>'
@@ -1279,14 +1285,24 @@ def build_setup_page(cfg):
         <ol class="share-steps">
           <li>Copy the post and open LinkedIn.</li>
           <li>Paste it into a new post, and add your Founding Member badge from Part 3 as the image.</li>
-          <li>In the post settings, choose Add Collaborators and add Asset Arena Wire, David Lasday and Maayan Gordon.</li>
+          <li>In the post settings, choose Add Collaborators and add <a href="{LI_PAGE}" target="_blank" rel="noopener">Asset Arena Wire</a>, David Lasday and Maayan Gordon.</li>
           <li>Set the post to Anyone and publish. We'll accept right away so it shows up for our followers too.</li>
         </ol>
         <p class="muted">Don't see Add Collaborators? Tag Asset Arena Wire, David Lasday and Maayan Gordon in the post instead and we'll share it.</p>
       </div>
 
       <h2 class="form-h" style="margin-top:56px">Part 3: Your Founding Member badge</h2>
-      <p>Use it on LinkedIn, your website and your email signature.</p>
+      <p>Here's how our members use it. The first one matters most.</p>
+      <ol class="share-steps badge-steps">
+        <li><strong>Add it to your LinkedIn profile.</strong> On your personal profile, click Add profile section, then Add position. For the title, enter Founding Member. For the company, start typing Asset Arena Wire and pick <a href="{LI_PAGE}" target="_blank" rel="noopener">our company page</a> from the list, which puts our logo on your profile. Use the month you joined as the start date, and paste this as the description:
+          <textarea id="exp_desc" rows="3" readonly style="width:100%;margin-top:10px"></textarea>
+          <button class="btn" type="button" id="copy_exp" style="margin-top:8px">Copy description</button></li>
+        <li><strong>Feature your announcement.</strong> Once your post from Part 2 is live, click Add profile section, then Add featured, and pick your post so it sits at the top of your profile.</li>
+        <li><strong>Add it to your website.</strong> Put the shield in your footer or on your press page, linked to <a href="https://assetarenawire.com/">assetarenawire.com</a>.</li>
+        <li><strong>Add it to your email signature.</strong> The horizontal version is made for this.</li>
+        <li><strong>Use it in your press kit and investor updates</strong> wherever you share where your news goes out.</li>
+      </ol>
+      <p class="muted">And follow <a href="{LI_PAGE}" target="_blank" rel="noopener">Asset Arena Wire on LinkedIn</a> so you see every member's news.</p>
       <ul class="badge-list">{badge_links}</ul>
     </div>
   </div>

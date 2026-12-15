@@ -23,6 +23,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (setup page badge steps)
+- The wire's LinkedIn company page is https://www.linkedin.com/company/asset-arena-wire/ (now `linkedin_page` in config.json). The setup page's badge section now walks members through adding "Founding Member, Asset Arena Wire" to their LinkedIn Experience linked to that page (with a copy-ready description), featuring their post, and using the badge on their site, email signature and press kit. The collaborator step links the page too.
+
 ### 2026-12-15, Maayan's Claude (Members.gs live)
 - Members.gs is deployed on maayan@assetarenawire.com as the "Asset Arena Wire Members" Apps Script project, and `members_endpoint` is set. Members sheet: https://docs.google.com/spreadsheets/d/1bGxLxVbdqw3xNv_N2krmIDjGy7E1JLJJTT19GYJ7l3c/edit (shared with maayan@maayangordon.com). The welcome timer runs every 10 minutes. STRIPE_KEY still needs adding by Maayan for the instant prefill from checkout.
 
