@@ -23,6 +23,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (release tracking)
+- Release pages now count views and clicks out, and partner section pages log which releases a partner copied for an issue. Hits go to the Members Apps Script into a Hits tab, and a Release stats tab is rebuilt hourly (see README, "Release tracking"). This is the data for the report each member gets after a release.
+- When you share a release link yourself, add `?utm_source=` with where it is going (for example `?utm_source=linkedin-david`) so its views show up by source.
+
 ### 2026-12-15, Maayan's Claude (founding member onboarding runs itself)
 - Maayan's Claude now runs an hourly onboarding check. When a new founding checkout is paid, it prefills the member's row in the Members sheet (About, LinkedIn page, LinkedIn post), marks it Ready so Members.gs sends Maayan's welcome with their setup page link (cc David), adds them to Attio founding_members, logs the revenue and opens a PR here that raises `founding.spots_taken` with a log entry. It skips Shabbat and Yom Tov.
 - So please don't raise `spots_taken` by hand for new founding members any more. If you see a PR titled "Founding Member #N", that is this check.

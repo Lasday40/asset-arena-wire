@@ -55,7 +55,11 @@ Full step by step for drafting, approval and publishing: `docs/RELEASE_WORKFLOW.
 
 ## Partners (partners.json)
 
-Each distribution partner gets an unlisted section page at `/p/<code>/` and its own feed at `/p/<code>/feed.xml`. The page shows setup steps for the partner's platform, lets them tick the releases for an issue (the last `cadence_days` are ticked for them), and has Copy section (for pasting into an editor) and Copy HTML (for an HTML block) buttons. Links carry `utm_source=<partner id>` so clicks can be counted once the site has analytics.
+Each distribution partner gets an unlisted section page at `/p/<code>/` and its own feed at `/p/<code>/feed.xml`. The page shows setup steps for the partner's platform, lets them tick the releases for an issue (the last `cadence_days` are ticked for them), and has Copy section (for pasting into an editor) and Copy HTML (for an HTML block) buttons. Links carry `utm_source=<partner id>`, so release views show which partner sent them.
+
+## Release tracking
+
+Release pages count views (one per browser session) and clicks out, and partner section pages log which releases a partner copied. The hits go to the Members Apps Script (`members_endpoint` in config.json), into the Hits tab of the Members sheet, and `rollupStats()` builds the Release stats tab every hour. Release reports read that tab. No cookies: a random id in localStorage counts unique visitors. Tag any link you share yourself with `?utm_source=<where>` (for example `?utm_source=linkedin-david`) so its views show up by source.
 
 Add a partner with `python3 tools/add_partner.py` (see its help), then branch, pull request and merge. A partner gets every release in its `categories` or `topics`, narrowed to its `sports` if it lists any. `listed: true` shows it on `/partners/` (needs `url` and `description`). Each listed partner gets a card there: `type` (newsletter, podcast, site, community or media) sets its label, and `logo` is an https link to their logo or a file under `assets/partners/` (without one the card shows their initials). Once `PARTNER_SECTIONS_AT` (9) partners are listed, the cards group into sections by type. `style` is `full` (label, headline, summary) or `compact` (one line each). `section_title` and `section_note` replace the default heading and the line under the section.
 
