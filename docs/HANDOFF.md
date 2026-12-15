@@ -19,9 +19,13 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [Looks done, 12/13] David's redeploy of `apps-script/Partners.gs` is live: Rob Thompson's 12/13 sign-up landed with its own Platform column and got the automatic thank-you promising his section page within one business day.
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
 
-- [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and when the shareable Founding Member badge exists, add it to "What your membership includes". Any change to onboarding should be checked against this page.
+- [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and the badge is now on it. Any change to onboarding should be checked against this page.
 
 ## Log
+
+### 2026-12-15, Maayan's Claude (Founding Member badge)
+- Added the Founding Member badge in `assets/badge/`: the shield is the official badge, the round patch and the horizontal banner are alternates for round spots and for signatures and footers. Each has a full size and a `-small` version. Maayan and David approved the designs on 12/15. The logo inside comes from the 240px site icon enlarged (David confirmed there is no bigger original).
+- Added the shield to /welcome/ and listed the badge in what the membership includes.
 
 ### 2026-12-15, Maayan's Claude (founding welcome page)
 - Added /welcome/, the page founding members land on after paying: what happens next (receipt, Maayan's personal welcome within one business day, reply with logo, About paragraph and media contact, submit a release) and what the membership includes. Noindex, not in the sitemap. Pointing the founding Stripe checkout's success URL at it next.

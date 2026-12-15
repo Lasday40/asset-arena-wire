@@ -1106,8 +1106,8 @@ def build_founding_page(cfg):
 def build_welcome_page(cfg):
     """Thank you page Stripe sends founding members to after they pay.
 
-    Keep it current: when the member setup page exists, step 2 becomes a button to it,
-    and when the shareable Founding Member badge exists, add it to the included list.
+    Keep it current: when the member setup page exists, step 2 becomes a button to it.
+    Badge files live in assets/badge/ (shield is the official badge, plus patch and horizontal).
     """
     rel = "../"
     body = f"""
@@ -1132,8 +1132,9 @@ def build_welcome_page(cfg):
 
 <section class="section alt">
   <div class="wrap narrow">
+    <img src="{rel}assets/badge/founding-member-shield-small.png" alt="Asset Arena Wire Founding Member badge" width="200" height="222" style="display:block;margin:0 auto 24px">
     <h2 class="form-h">What your membership includes</h2>
-    <p>Unlimited releases for a year, priority review, the Founding Member label on every release, distribution to our partner newsletters and communities, and a short report after every release. Your founding rate stays locked in for as long as you're a member.</p>
+    <p>Unlimited releases for a year, priority review, the Founding Member label on every release, your Founding Member badge to share on LinkedIn and your website, distribution to our partner newsletters and communities, and a short report after every release. Your founding rate stays locked in for as long as you're a member.</p>
     <p class="muted">Questions? Just reply to your welcome email. Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>.</p>
   </div>
 </section>"""
