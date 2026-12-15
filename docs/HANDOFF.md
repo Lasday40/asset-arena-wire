@@ -23,6 +23,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (Members.gs live)
+- Members.gs is deployed on maayan@assetarenawire.com as the "Asset Arena Wire Members" Apps Script project, and `members_endpoint` is set. Members sheet: https://docs.google.com/spreadsheets/d/1bGxLxVbdqw3xNv_N2krmIDjGy7E1JLJJTT19GYJ7l3c/edit (shared with maayan@maayangordon.com). The welcome timer runs every 10 minutes. STRIPE_KEY still needs adding by Maayan for the instant prefill from checkout.
+
 ### 2026-12-15, Maayan's Claude (Founding Member #3: Marquee)
 - Marquee (Dean Bracha) paid the $1,200 founding membership on 12/15. Raised `founding.spots_taken` to 3 and added Marquee to the Attio Founding Members list as member #3.
 
