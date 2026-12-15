@@ -19,7 +19,12 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [Looks done, 12/13] David's redeploy of `apps-script/Partners.gs` is live: Rob Thompson's 12/13 sign-up landed with its own Platform column and got the automatic thank-you promising his section page within one business day.
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
 
+- [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and when the shareable Founding Member badge exists, add it to "What your membership includes". Any change to onboarding should be checked against this page.
+
 ## Log
+
+### 2026-12-15, Maayan's Claude (founding welcome page)
+- Added /welcome/, the page founding members land on after paying: what happens next (receipt, Maayan's personal welcome within one business day, reply with logo, About paragraph and media contact, submit a release) and what the membership includes. Noindex, not in the sitemap. Pointing the founding Stripe checkout's success URL at it next.
 
 ### 2026-12-15, Maayan's Claude (Founding Member #2: Zoomifier)
 - Zoomifier paid the $1,200 founding membership on 12/14 (billed as Zoomifier Corporation). It covers the StepIn release, so the $199 for StepIn is waived as David agreed in November. Raised `founding.spots_taken` to 2.
