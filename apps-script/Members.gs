@@ -18,12 +18,23 @@
 // pencil icon > Version: New version > Deploy. The /exec URL stays the same.
 //
 // The checkout session id in the link is the member's private key. Anyone without it sees nothing.
+//
+// Release tracking: release pages and partner section pages send small hits here (views,
+// clicks out, partner copies). They land in the Hits tab of the Members sheet, and
+// rollupStats() turns them into the Release stats tab that release reports read. The
+// welcome timer runs rollupStats() once an hour, so there is no extra timer to set up.
 
 var SHARE_WITH = 'maayan@maayangordon.com';
 var NOTIFY_EMAIL = 'maayan@assetarenawire.com';
 var CC_WELCOME = 'david@assetarenawire.com';
 var SITE = 'https://assetarenawire.com';
 var TAB = 'Members';
+var HITS_TAB = 'Hits';
+var STATS_TAB = 'Release stats';
+var HIT_HEADERS = ['Time', 'Kind', 'Release', 'Page', 'Source', 'Medium', 'Referrer', 'Target', 'Partner', 'Releases', 'Visitor'];
+var STATS_HEADERS = ['Release', 'Views', 'Unique visitors', 'Clicks out', 'Share clicks', 'Views by source',
+  'Partners that copied it', 'First view', 'Last view', 'Updated'];
+var SHARE_LINK = /linkedin\.com\/(sharing|shareArticle|feed\/\?shareActive)|twitter\.com\/intent|x\.com\/intent|facebook\.com\/sharer/i;
 
 var HEADERS = [
   'Session ID', 'Paid on', 'Member #', 'Company', 'Website', 'Billing email', 'Contact name', 'Contact email',
@@ -155,11 +166,15 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  var body = {};
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
+  if (body.action === 'hit') {
+    try { logHit_(body); } catch (err) {}
+    return ContentService.createTextOutput('ok');
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var body = {};
-    try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
     if (body.action !== 'save' || !validSession_(body.s)) return json_({ ok: false, error: 'bad_request' });
     var sh = sheet_();
     var row = findRow_(sh, body.s) || rowFromStripe_(sh, body.s);
@@ -233,4 +248,87 @@ function sendWelcomes() {
       { htmlBody: welcomeHtml_(r), cc: CC_WELCOME, name: 'Maayan Gordon' });
     setCells_(sh, row, { 'Welcome sent': new Date() });
   }
+  rollupIfDue_();
+}
+
+// ---- Release tracking ----
+
+function tab_(name, headers) {
+  var ss = SpreadsheetApp.openById(props_().getProperty('SHEET_ID'));
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+// A cell value from a page visit. Strips control characters and never lets text start a formula.
+function cell_(v, max) {
+  var t = String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max || 200);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+
+function logHit_(b) {
+  var kind = String(b.kind || '');
+  if (['view', 'click', 'copy'].indexOf(kind) < 0) return;
+  var page = String(b.page || '');
+  if (page.charAt(0) !== '/') return;
+  var slug = String(b.release || '');
+  if (slug && !/^[a-z0-9-]{1,140}$/.test(slug)) return;
+  if (kind !== 'copy' && !slug) return;
+  tab_(HITS_TAB, HIT_HEADERS).appendRow([
+    new Date(), kind, slug, cell_(page), cell_(b.source, 80).toLowerCase(), cell_(b.medium, 40),
+    cell_(b.ref, 120).toLowerCase(), cell_(b.target, 300), cell_(b.partner, 80), cell_(b.releases, 3000), cell_(b.v, 40)
+  ]);
+}
+
+function rollupIfDue_() {
+  var last = Number(props_().getProperty('LAST_ROLLUP') || 0);
+  if (Date.now() - last < 55 * 60 * 1000) return;
+  try { rollupStats(); } catch (err) {}
+}
+
+// Rebuilds the Release stats tab from every hit. Safe to run any time.
+function rollupStats() {
+  var rows = tab_(HITS_TAB, HIT_HEADERS).getDataRange().getValues().slice(1);
+  var S = {};
+  var get = function (slug) {
+    return S[slug] || (S[slug] = { views: 0, vis: {}, clicks: 0, shares: 0, src: {}, partners: {}, first: null, last: null });
+  };
+  rows.forEach(function (r) {
+    var t = r[0], kind = r[1], slug = r[2];
+    if (kind === 'copy') {
+      String(r[9]).split(/\s+/).filter(function (x) { return /^[a-z0-9-]{1,140}$/.test(x); }).forEach(function (s) {
+        var o = get(s); var who = r[8] || 'unknown';
+        o.partners[who] = (o.partners[who] || 0) + 1;
+      });
+      return;
+    }
+    if (!slug) return;
+    var o = get(slug);
+    if (kind === 'view') {
+      o.views++;
+      if (r[10]) o.vis[r[10]] = 1;
+      var src = r[4] || r[6] || 'direct';
+      o.src[src] = (o.src[src] || 0) + 1;
+      if (!o.first || t < o.first) o.first = t;
+      if (!o.last || t > o.last) o.last = t;
+    } else if (kind === 'click') {
+      if (SHARE_LINK.test(String(r[7]))) o.shares++; else o.clicks++;
+    }
+  });
+  var list = function (m) {
+    return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (k) { return k + ': ' + m[k]; }).join(', ');
+  };
+  var now = new Date();
+  var out = Object.keys(S).sort().map(function (slug) {
+    var o = S[slug];
+    return [slug, o.views, Object.keys(o.vis).length, o.clicks, o.shares, list(o.src), list(o.partners), o.first || '', o.last || '', now];
+  });
+  var sh = tab_(STATS_TAB, STATS_HEADERS);
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, STATS_HEADERS.length).clearContent();
+  if (out.length) sh.getRange(2, 1, out.length, STATS_HEADERS.length).setValues(out);
+  props_().setProperty('LAST_ROLLUP', String(Date.now()));
 }
