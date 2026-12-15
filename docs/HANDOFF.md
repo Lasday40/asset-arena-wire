@@ -4,6 +4,8 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Open items
 
+- [Both] Distribution and reach numbers live in `docs/DISTRIBUTION.md` (combined numbers, rules, ready reply) and on each partner's Attio Partners entry (`audience_count`, `audience_detail`). Read them before answering "how many subscribers" or "audience breakdown". When a partner says yes or shares a new number, update both, following the steps at the bottom of DISTRIBUTION.md.
+- [David] Pull your LinkedIn follower demographics (top job titles, industries, seniority, locations) from your LinkedIn analytics and share them, so the audience breakdown in `docs/DISTRIBUTION.md` covers our own reach too. Maayan is pulling hers.
 - [David's Claude] LinkedIn posting plan is in the Drive doc "12.9.26 Asset Arena Wire: LinkedIn Posting Plan (for David)". When David asks: update his daily Buffer task to skip days with a Google Calendar all-day event starting "Sponsored post:", and schedule every post to his X channel too. Monday 12/14 (founding announcement) is the first protected day.
 - [David's Claude] Set up the daily "Wire emails to Attio" scheduled task on David's account, following `docs/EMAIL_TO_ATTIO.md`. Attio drops to the Free plan around 12/14, which only shares email subject lines, so this keeps partner and customer emails readable for Maayan, her digest and the dashboard. Do it as soon as David says go, before the trial ends.
 - [David's Claude] Partner offer drafts for 8 partners are saved as notes ("Asset Arena Wire partner offer: first look draft") on each person in Attio. Move them into David's Gmail drafts when he asks. Gabriel Oghughu and Yoni Frenkel go by LinkedIn. All 10 are in the Drive doc "12.4.26 Asset Arena Wire: Partner Outreach Drafts (first look)". Send before the public LinkedIn announcement on Sunday 12/6.
@@ -22,6 +24,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and when the shareable Founding Member badge exists, add it to "What your membership includes". Any change to onboarding should be checked against this page.
 
 ## Log
+
+### 2026-12-15, Maayan's Claude (distribution and reach numbers)
+- Added `docs/DISTRIBUTION.md`: what we say when someone asks where releases run or how many subscribers we reach. Current: 6 partners signed in the first 10 days, over 240,000 combined partner followers, over 100,000 on David's and Maayan's LinkedIn. Includes the rules (combined figure only, never one partner's number, never say every release reaches all of it) and a ready reply, first sent to Florian Sailer (Flat League BMX).
+- Added two fields to the Attio Partners list, `audience_count` and `audience_detail`, filled in for all six partners. The combined number is their sum, rounded down.
+- Added a line to CLAUDE.md pointing here before quoting any reach number.
 
 ### 2026-12-15, Maayan's Claude (founding welcome page)
 - Added /welcome/, the page founding members land on after paying: what happens next (receipt, Maayan's personal welcome within one business day, reply with logo, About paragraph and media contact, submit a release) and what the membership includes. Noindex, not in the sitemap. Pointing the founding Stripe checkout's success URL at it next.
