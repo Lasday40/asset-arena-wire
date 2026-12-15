@@ -57,6 +57,18 @@ PARTNER_TYPES = {
     "media": ("Media brand", "Communities and media", "Visit the site"),
 }
 PARTNER_SECTIONS_AT = 9  # group the partner cards by type once this many partners are listed
+PARTNER_LOGO_STACK = 6  # logos shown in the closing call to action on /partners/
+# Line icons for the ground rules on /partners/ (24px grid, drawn in currentColor).
+_RULE_SVG = ('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+             'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{}</svg>')
+RULE_ICONS = {
+    "tag": _RULE_SVG.format('<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.3 7.3a1 1 0 0 1-1.4 0z"/>'
+                            '<circle cx="8" cy="8" r="1.4"/>'),
+    "link": _RULE_SVG.format('<rect x="2.8" y="11.9" width="12.4" height="6.2" rx="3.1" transform="rotate(-45 9 15)"/>'
+                             '<rect x="8.8" y="5.9" width="12.4" height="6.2" rx="3.1" transform="rotate(-45 15 9)"/>'),
+    "skip": _RULE_SVG.format('<path d="M5.5 5.5v13l9.5-6.5z"/><path d="M18.5 5.5v13"/>'),
+    "check": _RULE_SVG.format('<circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>'),
+}
 DEFAULT_SECTION_TITLE = "Press releases via Asset Arena Wire"
 DEFAULT_SECTION_NOTE = "Press releases supplied by the companies named, via Asset Arena Wire."
 
@@ -1395,11 +1407,31 @@ def partner_initials(name):
     return "".join(w[0] for w in words[:2]).upper() or "?"
 
 
+def partner_logo_src(p, rel):
+    logo = p.get("logo", "")
+    return logo if logo.startswith("https://") else (f"{rel}{logo}" if logo else "")
+
+
+def partner_logo_stack(partners, rel):
+    """Small partner logos (or initials) for the closing call to action on /partners/."""
+    out = []
+    for p in partners[:PARTNER_LOGO_STACK]:
+        src = partner_logo_src(p, rel)
+        initials = esc(partner_initials(p["name"]))
+        if src:
+            out.append(f'<span><img src="{esc(src)}" alt="" loading="lazy" '
+                       f'onerror="this.parentNode.classList.add(\'mono\');this.remove()"><b>{initials}</b></span>')
+        else:
+            out.append(f'<span class="mono"><b>{initials}</b></span>')
+    if len(partners) > PARTNER_LOGO_STACK:
+        out.append(f'<span class="mono"><b>+{len(partners) - PARTNER_LOGO_STACK}</b></span>')
+    return f'<span class="pcta-logos" aria-hidden="true">{"".join(out)}</span>'
+
+
 def partner_card(p, rel):
     """One card on /partners/: logo (or initials), type, name, who it's for, what it carries."""
     label, _, cta = PARTNER_TYPES.get(p.get("type", ""), ("Partner", "More partners", "Visit"))
-    logo = p.get("logo", "")
-    src = logo if logo.startswith("https://") else (f"{rel}{logo}" if logo else "")
+    src = partner_logo_src(p, rel)
     initials = esc(partner_initials(p["name"]))
     if src:
         logo_html = (f'<div class="pcard-logo"><img src="{esc(src)}" alt="" loading="lazy" '
@@ -1469,16 +1501,20 @@ def build_partners_page(cfg, partners=()):
     ]
     fmt_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in formats)
     rules = [
-        "Every item is labeled as a press release.",
-        "Keep the text, media contact and link back.",
-        "Skip any release, any time, for any reason.",
-        "No cost, no minimums, no contract.",
+        ("tag", "Always labeled", "Every item is labeled as a press release."),
+        ("link", "Credit stays intact", "Keep the text, media contact and link back."),
+        ("skip", "You choose what runs", "Skip any release, any time, for any reason."),
+        ("check", "Free, no strings", "No cost, no minimums, no contract."),
     ]
-    rules_html = "".join(f"<li>{esc(r)}</li>" for r in rules)
+    rules_html = "".join(f'<li class="rule"><span class="rule-icon" aria-hidden="true">{RULE_ICONS[i]}</span>'
+                         f'<h3>{esc(h)}</h3><p>{esc(t)}</p></li>' for i, h, t in rules)
     partners = [p for p in partners if p.get("listed")]
     mail = f"{rel}partners/join/index.html"
     network = partner_network_html(partners, rel, mail)
-    count = f'<span class="pnet-count">{len(partners)} partner{"s" if len(partners) != 1 else ""}</span>' if partners else ""
+    n = len(partners)
+    count = f'<span class="pnet-count">{n} partner{"s" if n != 1 else ""}</span>' if partners else ""
+    proof = (f'<div class="pcta-proof">{partner_logo_stack(partners, rel)}'
+             f'<span>Join {n} partner{"s" if n != 1 else ""} already in the network</span></div>') if partners else ""
     body = f"""
 <section class="hero">
   <div class="wrap">
@@ -1515,14 +1551,24 @@ def build_partners_page(cfg, partners=()):
 </section>
 
 <section class="section alt">
-  <div class="wrap narrow">
-    <h2 class="form-h">The ground rules</h2>
-    <ul class="notes">{rules_html}</ul>
+  <div class="wrap">
+    <div class="section-head"><h2>The ground rules</h2></div>
+    <ul class="rules">{rules_html}</ul>
   </div>
 </section>
 
-<section class="cta-band">
-  <div class="wrap"><h2>Join the partner network</h2><a class="btn btn-accent" href="{esc(mail)}">Join as a partner</a></div>
+<section class="section pcta-section">
+  <div class="wrap">
+    <div class="pcta">
+      <div class="pcta-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Free to join</p>
+        <h2>Join the partner network</h2>
+        <p class="pcta-lede">Pick your categories and we'll set up a ready-made section of sports business news for your readers. Free, no contract.</p>
+        {proof}
+      </div>
+      <div class="pcta-go"><a class="btn btn-accent btn-lg" href="{esc(mail)}">Join as a partner</a></div>
+    </div>
+  </div>
 </section>"""
     return page(cfg, title="Become a partner", description="Free, ready-made sports business news for your newsletter or community, filtered to your categories.",
                 rel=rel, body=body, path="partners/")
