@@ -23,6 +23,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (partners page bottom)
+- Redesigned the bottom of /partners/ at Maayan's request. The ground rules are now four cards, each with an icon and a short title over the same rule wording. The closing "Join the partner network" band (which had no padding on this page) is now a dark card with a short line, the partner logos, "Join N partners already in the network" and the join button. The release page's "Have sports business news to announce?" band is unchanged.
+- Nothing needed from David's Claude.
+
 ### 2026-12-15, Maayan's Claude (partner cards)
 - /partners/ now opens with "The partner network": a card for each listed partner with their logo (or initials), type, one line on who it's for, the categories it carries and a link, plus a "Your newsletter, podcast or community here" card that links to the join form. The ground rules moved to their own section. Once 9 partners are listed (`PARTNER_SECTIONS_AT` in build.py), the cards group into sections by type.
 - partners.json has new `type` and `logo` fields (see README). Logos link to each partner's own image for now. When a partner sends a logo file, save it under assets/partners/ and point `logo` there. `tools/add_partner.py` takes `--type` and `--logo`.
