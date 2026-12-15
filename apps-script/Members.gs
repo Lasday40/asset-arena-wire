@@ -26,7 +26,7 @@ var SITE = 'https://assetarenawire.com';
 var TAB = 'Members';
 
 var HEADERS = [
-  'Session ID', 'Paid on', 'Member #', 'Company', 'Website', 'Billing email', 'Contact name',
+  'Session ID', 'Paid on', 'Member #', 'Company', 'Website', 'Billing email', 'Contact name', 'Contact email',
   'Media contact name', 'Media contact email', 'Media contact phone', 'Preview approver',
   'About', 'Logo URL', 'LinkedIn page', 'Upcoming news', 'List publicly', 'LinkedIn post',
   'Prefill status', 'Setup submitted', 'Welcome sent', 'Notes'
@@ -198,7 +198,8 @@ function doPost(e) {
 
 // ---------- welcome email ----------
 // Runs every 10 minutes. Sends Maayan's welcome to each row whose Prefill status is "Ready"
-// (set by Maayan's Claude after research) and whose Welcome sent is empty.
+// (set by Maayan's Claude after research) and whose Welcome sent is empty. It goes to Contact email,
+// or the billing email from checkout when Contact email is blank, with David cc'd.
 
 function firstName_(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
@@ -225,8 +226,9 @@ function sendWelcomes() {
   var last = sh.getLastRow();
   for (var row = 2; row <= last; row++) {
     var r = readRow_(sh, row);
-    if (r['Prefill status'] !== 'Ready' || r['Welcome sent'] || !r['Billing email']) continue;
-    GmailApp.sendEmail(r['Billing email'], 'Welcome to Asset Arena Wire, Founding Member' + (r['Member #'] ? ' #' + r['Member #'] : ''),
+    var to = r['Contact email'] || r['Billing email'];
+    if (r['Prefill status'] !== 'Ready' || r['Welcome sent'] || !to) continue;
+    GmailApp.sendEmail(to, 'Welcome to Asset Arena Wire, Founding Member' + (r['Member #'] ? ' #' + r['Member #'] : ''),
       'Your setup page: ' + SITE + '/setup/?s=' + r['Session ID'],
       { htmlBody: welcomeHtml_(r), cc: CC_WELCOME, name: 'Maayan Gordon' });
     setCells_(sh, row, { 'Welcome sent': new Date() });
