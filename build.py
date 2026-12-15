@@ -1106,7 +1106,7 @@ def build_founding_page(cfg):
 def build_welcome_page(cfg):
     """Thank you page Stripe sends founding members to after they pay.
 
-    Keep it current: when the member setup page exists, step 2 becomes a button to it.
+    Stripe sends buyers here with ?s=<checkout id>, which turns on the Start your setup button.
     Badge files live in assets/badge/ (shield is the official badge, plus patch and horizontal).
     """
     rel = "../"
@@ -1122,9 +1122,10 @@ def build_welcome_page(cfg):
 <section class="section">
   <div class="wrap">
     <div class="section-head"><h2>What happens next</h2></div>
+    <p id="start-setup" hidden style="margin-bottom:28px"><a class="btn btn-accent" id="start-setup-btn" href="{rel}setup/index.html">Start your setup now</a></p>
     <ol class="steps">
       <li><span class="n">01</span><h3>Check your inbox</h3><p>Stripe sends your receipt right away. Maayan from our team will email you a personal welcome within one business day to get you set up.</p></li>
-      <li><span class="n">02</span><h3>Send us the basics</h3><p>Reply to that welcome with your logo (PNG), a short About paragraph about your company and your media contact. We'll use them on every release.</p></li>
+      <li><span class="n">02</span><h3>Finish your setup</h3><p>Your private setup page has your details already filled in. Check them, add your logo, and grab your Founding Member badge and a ready-to-post LinkedIn announcement. It's linked in your welcome email too.</p></li>
       <li><span class="n">03</span><h3>Send your first release</h3><p>Whenever you're ready. Dropping in a link to your release doc keeps all your formatting and links. We'll send you a private preview to approve before anything goes live.</p><p style="margin-top:14px"><a class="btn btn-accent" href="{rel}submit/index.html">Submit a release</a></p></li>
     </ol>
   </div>
@@ -1137,9 +1138,171 @@ def build_welcome_page(cfg):
     <p>Unlimited releases for a year, priority review, the Founding Member label on every release, your Founding Member badge to share on LinkedIn and your website, distribution to our partner newsletters and communities, and a short report after every release. Your founding rate stays locked in for as long as you're a member.</p>
     <p class="muted">Questions? Just reply to your welcome email. Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>.</p>
   </div>
-</section>"""
+</section>
+<script>
+(function () {{
+  var s = new URLSearchParams(location.search).get('s');
+  if (s && /^cs_(live|test)_/.test(s)) {{
+    var b = document.getElementById('start-setup-btn');
+    b.href = b.getAttribute('href').replace('index.html', '') + '?s=' + encodeURIComponent(s);
+    document.getElementById('start-setup').hidden = false;
+  }}
+}})();
+</script>"""
     return page(cfg, title="Welcome, Founding Member", description=f"Welcome to {cfg['site_name']}. Here's what happens next.",
                 rel=rel, body=body, path="welcome/", extra_head='<meta name="robots" content="noindex, nofollow">')
+
+
+SETUP_JS = r"""
+<script>
+const ENDPOINT = __ENDPOINT__;
+const S = new URLSearchParams(location.search).get('s') || '';
+const $ = (id) => document.getElementById(id);
+const FIELDS = ['company','website','billing_email','media_name','media_email','media_phone','approver','about','linkedin','upcoming'];
+function show(id) { ['loading','missing','setup'].forEach(x => $(x).hidden = x !== id); }
+function fill(m) {
+  FIELDS.forEach(k => { const el = $('f_' + k); if (el && m[k]) el.value = m[k]; });
+  document.querySelectorAll('.co').forEach(el => el.textContent = m.company || 'your company');
+  if (m.list_publicly) { const r = document.querySelector('input[name=list_publicly][value="' + m.list_publicly + '"]'); if (r) r.checked = true; }
+  if (m.logo_url) { $('logo_have').hidden = false; }
+  if (m.post) { $('post').value = m.post; $('post_ready').hidden = false; $('post_wait').hidden = true; }
+  if (m.submitted) { $('saved_note').hidden = false; }
+}
+async function load() {
+  if (!S || !ENDPOINT) { show('missing'); return; }
+  try {
+    const res = await fetch(ENDPOINT + '?action=member&s=' + encodeURIComponent(S));
+    const data = await res.json();
+    if (!data.ok) { show('missing'); return; }
+    fill(data.member); show('setup');
+  } catch (e) { show('missing'); }
+}
+function fileB64(file) {
+  return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = bad; r.readAsDataURL(file); });
+}
+$('setup-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!e.target.reportValidity()) return;
+  const btn = $('save'); const st = $('status');
+  const fields = {};
+  FIELDS.forEach(k => fields[k] = $('f_' + k).value);
+  const lp = document.querySelector('input[name=list_publicly]:checked'); fields.list_publicly = lp ? lp.value : '';
+  const body = { action: 'save', s: S, fields };
+  const file = $('f_logo').files[0];
+  if (file) {
+    if (file.size > 8 * 1024 * 1024) { st.textContent = 'That logo is over 8 MB. Please pick a smaller file.'; return; }
+    body.logo = { name: file.name, type: file.type, data: await fileB64(file) };
+  }
+  btn.disabled = true; st.textContent = 'Saving...';
+  try {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!data.ok) throw new Error();
+    st.textContent = 'Saved! Thank you, we have everything we need.';
+    if (file) $('logo_have').hidden = false;
+  } catch (err) {
+    st.textContent = 'Something went wrong saving. Please try again, or just reply to your welcome email.';
+  }
+  btn.disabled = false;
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('post').value); $('copy').textContent = 'Copied!'; }
+  catch (e) { $('post').select(); document.execCommand('copy'); $('copy').textContent = 'Copied!'; }
+  setTimeout(() => $('copy').textContent = 'Copy post', 2000);
+});
+$('open_li').addEventListener('click', () => {
+  window.open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('post').value), '_blank', 'noopener');
+});
+load();
+</script>"""
+
+
+def build_setup_page(cfg):
+    """Private founding member setup page, opened as /setup/?s=<Stripe checkout session id>.
+
+    Data lives in the Members sheet on Maayan's wire Google account (apps-script/Members.gs),
+    never in this public repo. The page only shows anything for a valid paid checkout id.
+    """
+    rel = "../"
+    b = f"{rel}assets/badge/"
+    badge_links = "".join(
+        f'<li><img src="{b}founding-member-{n}-small.png" alt="" loading="lazy"><div><strong>{label}</strong><br>'
+        f'<a href="{b}founding-member-{n}.png" download>Full size</a> &middot; <a href="{b}founding-member-{n}-small.png" download>Small</a></div></li>'
+        for n, label in [("shield", "Shield, the official badge"), ("patch", "Round patch"), ("horizontal", "Horizontal, for email signatures and footers")]
+    )
+    body = f"""
+<section class="section setup-page">
+  <div class="wrap narrow">
+    <p class="eyebrow dark">Founding Member setup</p>
+    <div id="loading"><h1 class="page-title">Loading your setup page...</h1></div>
+    <div id="missing" hidden>
+      <h1 class="page-title">We couldn't find your setup page</h1>
+      <p class="section-intro">Please open the link from your welcome email. If it still doesn't work, just reply to that email and we'll sort it out.</p>
+    </div>
+    <div id="setup" hidden>
+      <h1 class="page-title">Welcome, <span class="co"></span>! Let's get you set up.</h1>
+      <p class="section-intro">This takes about five minutes. Everything here goes on your releases, so we only need it once. We filled in what we could find, so just check it and fix anything that's off.</p>
+      <p class="muted" id="saved_note" hidden>You've already saved your details. You can update them anytime here.</p>
+
+      <form id="setup-form" novalidate>
+        <h2 class="form-h">Part 1: Your details</h2>
+        <div class="grid">
+          <label class="full">Company name, as it should appear on releases<input id="f_company" required></label>
+          <label>Website<input id="f_website" type="url" placeholder="https://"></label>
+          <label>Your LinkedIn company page<input id="f_linkedin" type="url" placeholder="https://www.linkedin.com/company/..."></label>
+          <label class="full">Logo (PNG, ideally a transparent background and at least 400px wide)<input id="f_logo" type="file" accept="image/png,image/svg+xml,image/jpeg"><span class="muted" id="logo_have" hidden>We have your logo. Upload a new one only if you'd like to replace it.</span></label>
+          <label class="full"><span>About <span class="co"></span> (the short paragraph at the end of every release, 50 to 100 words)</span><textarea id="f_about" rows="5"></textarea></label>
+          <label>Media contact name<input id="f_media_name"></label>
+          <label>Media contact email<input id="f_media_email" type="email"></label>
+          <label>Media contact phone<input id="f_media_phone" type="tel"></label>
+          <label>Who should approve your release previews?<input id="f_approver" placeholder="Name and email (you, your PR agency or a teammate)"></label>
+          <label class="full">Billing email, for receipts and renewal reminders<input id="f_billing_email" type="email" required></label>
+          <label class="full">What's coming up? Your announcements for the next few months, one per line with a rough date<textarea id="f_upcoming" rows="4" placeholder="e.g. New team partnership, late January"></textarea></label>
+        </div>
+        <fieldset class="checks" style="margin-top:16px"><legend>Can we list you as a Founding Member on our site and on LinkedIn?</legend>
+          <label class="check"><input type="radio" name="list_publicly" value="Yes"><span>Yes</span></label>
+          <label class="check"><input type="radio" name="list_publicly" value="No"><span>No</span></label>
+        </fieldset>
+        <div class="submit-row">
+          <button class="btn btn-accent" id="save" type="submit">Save my details</button>
+          <p class="status" id="status" role="status"></p>
+        </div>
+      </form>
+
+      <h2 class="form-h" style="margin-top:56px">Part 2: Share the news</h2>
+      <p class="share-sub"><strong>Add Asset Arena Wire, David Lasday and Maayan Gordon as collaborators, and your post goes out to our combined network of over 100,000 followers.</strong></p>
+      <div id="post_wait"><p class="muted">We're writing an announcement post just for <span class="co"></span>. It will be ready here shortly, and we'll email you when it is.</p></div>
+      <div id="post_ready" hidden>
+        <p>We wrote an announcement you can post. It's yours, so edit anything you like.</p>
+        <textarea id="post" rows="9" style="width:100%"></textarea>
+        <div class="submit-row"><button class="btn btn-accent" type="button" id="copy">Copy post</button><button class="btn" type="button" id="open_li">Open LinkedIn</button></div>
+        <ol class="share-steps">
+          <li>Copy the post and open LinkedIn.</li>
+          <li>Paste it into a new post, and add your Founding Member badge from Part 3 as the image.</li>
+          <li>In the post settings, choose Add Collaborators and add Asset Arena Wire, David Lasday and Maayan Gordon.</li>
+          <li>Set the post to Anyone and publish. We'll accept right away so it shows up for our followers too.</li>
+        </ol>
+        <p class="muted">Don't see Add Collaborators? Tag Asset Arena Wire, David Lasday and Maayan Gordon in the post instead and we'll share it.</p>
+      </div>
+
+      <h2 class="form-h" style="margin-top:56px">Part 3: Your Founding Member badge</h2>
+      <p>Use it on LinkedIn, your website and your email signature.</p>
+      <ul class="badge-list">{badge_links}</ul>
+    </div>
+  </div>
+</section>
+<style>
+.setup-page .share-sub{{font-size:1.05rem}}
+.setup-page .share-steps{{margin:20px 0;padding-left:22px;line-height:1.7}}
+.setup-page .badge-list{{list-style:none;padding:0;display:grid;gap:18px}}
+.setup-page .badge-list li{{display:flex;gap:18px;align-items:center}}
+.setup-page .badge-list img{{width:120px;height:auto}}
+.setup-page textarea{{font:inherit}}
+.setup-page .submit-row{{display:flex;gap:12px;flex-wrap:wrap;align-items:center}}
+</style>
+""" + SETUP_JS.replace("__ENDPOINT__", json.dumps(cfg.get("members_endpoint", "")))
+    return page(cfg, title="Founding Member setup", description=f"Set up your {cfg['site_name']} Founding Membership.",
+                rel=rel, body=body, path="setup/", extra_head='<meta name="robots" content="noindex, nofollow">')
 
 
 def build_partners_page(cfg, partners=()):
@@ -1669,6 +1832,7 @@ def main(argv):
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
     write(OUT / "welcome" / "index.html", build_welcome_page(cfg))
+    write(OUT / "setup" / "index.html", build_setup_page(cfg))
     write(OUT / "partners" / "index.html", build_partners_page(cfg, partners))
     write(OUT / "partners" / "join" / "index.html", build_partner_join(cfg))
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))

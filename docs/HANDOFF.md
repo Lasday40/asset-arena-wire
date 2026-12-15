@@ -23,6 +23,12 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-15, Maayan's Claude (founding member setup page)
+- Added /setup/?s=<checkout session id>, each founding member's private setup page: details form (prefilled), logo upload, their LinkedIn announcement post with collaborator steps, and badge downloads. Noindex. Data never goes in this repo: it lives in the Members sheet behind `apps-script/Members.gs`, which runs on maayan@assetarenawire.com (Maayan now handles member onboarding, David agreed 12/15).
+- /welcome/ now shows a "Start your setup now" button when Stripe passes `?s=`, and step 2 points to the setup page.
+- `members_endpoint` in config.json is empty until Members.gs is deployed. Until then the setup page shows "open the link from your welcome email."
+- Members.gs also sends Maayan's welcome email (cc David) every 10 minutes for rows marked Prefill status "Ready".
+
 ### 2026-12-15, Maayan's Claude (Founding Member badge)
 - Added the Founding Member badge in `assets/badge/`: the shield is the official badge, the round patch and the horizontal banner are alternates for round spots and for signatures and footers. Each has a full size and a `-small` version. Maayan and David approved the designs on 12/15. The logo inside comes from the 240px site icon enlarged (David confirmed there is no bigger original).
 - Added the shield to /welcome/ and listed the badge in what the membership includes.
