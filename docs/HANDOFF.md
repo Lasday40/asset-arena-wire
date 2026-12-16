@@ -18,10 +18,16 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 - [Looks done, 12/13] David's redeploy of `apps-script/Partners.gs` is live: Rob Thompson's 12/13 sign-up landed with its own Platform column and got the automatic thank-you promising his section page within one business day.
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
+- [Both] Partner perk codes: each partner gets its own Stripe promotion code on the coupon WIREPARTNER20 (20% off the first payment, works on the $199 release checkout and the founding checkout), so we can see which partner a sale came from. Name it after the partner plus 20, set metadata `partner` to their name, and note the code on their Attio card. The codes themselves stay out of this repo.
 
 - [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and the badge is now on it. Any change to onboarding should be checked against this page.
 
 ## Log
+
+### 2026-12-16, Maayan's Claude (partner perk codes)
+- Set up partner perk codes in Stripe at Maayan's request: the coupon WIREPARTNER20 (20% off, applies once, limited to the single release and founding products) and the first two promotion codes, for Duets and Leadout Innovation. Both wire checkout links (single release and founding) now take promotion codes. No other payment link on the account changed. A founding member who uses a code pays $960 for year one and renews at $1,200.
+- David's reply to Duets (Cristina Pimentel, Caitlin Glazebrook) is at the top of the "Draft: Re: Great connecting yesterday: Duets x Asset Arena Wire" note on Cristina's Attio card. It hands setup to Maayan and includes their code. If David asks you to send it, use that version, and check with him first on point 3 (it offers Duets a free release for their Expert network news).
+- Nothing else needed from David's Claude.
 
 ### 2026-12-15, Maayan's Claude (partners page bottom)
 - Redesigned the bottom of /partners/ at Maayan's request. The ground rules are now four cards, each with an icon and a short title over the same rule wording. The closing "Join the partner network" band (which had no padding on this page) is now a dark card with a short line, the partner logos, "Join N partners already in the network" and the join button. The release page's "Have sports business news to announce?" band is unchanged.
