@@ -24,6 +24,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-17, Maayan's Claude (Founding Member #4: SumerSports)
+- SumerSports paid for a founding spot on 12/17 after David's 12/13 offer to Lorrissa Horton (CEO). Raised founding.spots_taken to 4. Their setup row is prefilled and the welcome goes out automatically from Maayan's wire inbox.
+
 ### 2026-12-17, Maayan's Claude (loop Maayan in)
 - New rule in CLAUDE.md at Maayan's request: once a prospect shows interest, David's emails cc Maayan and introduce her as his partner. Who leads which relationship and who joins which calls is still open, so keep the intro general. First applied in the Zeal reply (Patrick Santini), drafted for David on 12/17 with a research doc on Zeal in the Partner Research folder.
 
