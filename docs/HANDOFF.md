@@ -24,6 +24,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-17, Maayan's Claude (loop Maayan in)
+- New rule in CLAUDE.md at Maayan's request: once a prospect shows interest, David's emails cc Maayan and introduce her as his partner. Who leads which relationship and who joins which calls is still open, so keep the intro general. First applied in the Zeal reply (Patrick Santini), drafted for David on 12/17 with a research doc on Zeal in the Partner Research folder.
+
 ### 2026-12-17, Maayan's Claude (clean URLs, PEAK section page)
 - Search Console flagged "Duplicate without user-selected canonical". Every page already had a canonical tag, but our own links pointed at /partners/index.html, /submit/index.html and so on, so Google saw two URLs per page. build.py's write() now turns every href ending in index.html into the folder URL (partners/index.html becomes partners/). When linking the site in emails, use the folder URLs too.
 - Added PEAKCONF as a partner (Matt asked for all categories on 12/16), RSS feed format. Section page /p/14v9cfpeovlmcqaiiunalvtj/. The link is in David's reply on Matt's Attio card, ready to send.
