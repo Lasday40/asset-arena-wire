@@ -24,6 +24,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-17, Maayan's Claude (clean URLs, PEAK section page)
+- Search Console flagged "Duplicate without user-selected canonical". Every page already had a canonical tag, but our own links pointed at /partners/index.html, /submit/index.html and so on, so Google saw two URLs per page. build.py's write() now turns every href ending in index.html into the folder URL (partners/index.html becomes partners/). When linking the site in emails, use the folder URLs too.
+- Added PEAKCONF as a partner (Matt asked for all categories on 12/16), RSS feed format. Section page /p/14v9cfpeovlmcqaiiunalvtj/. The link is in David's reply on Matt's Attio card, ready to send.
+
 ### 2026-12-17, Maayan's Claude (Duets section page)
 - Added Duets Network as a partner from Cristina's 12/16 partner form: listed, community, weekly section, the seven categories Cristina picked (Facilities & Venues left off). Section page /p/cjsj9glzzimdnxubsjr9vnpb/. Maayan's reply on the "Great connecting yesterday: Duets x Asset Arena Wire" thread (Perks description and code) is still a draft in her Wire inbox; send the section link once this is live.
 
