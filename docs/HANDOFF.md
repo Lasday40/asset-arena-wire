@@ -25,7 +25,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 ## Log
 
 ### 2026-12-17, Maayan's Claude (Duets section page)
-- Added Duets Network as a partner from Cristina's 12/16 partner form: listed, community, weekly section, all eight categories (their note says they're open to any news). Section page /p/cjsj9glzzimdnxubsjr9vnpb/. Maayan's reply on the "Great connecting yesterday: Duets x Asset Arena Wire" thread (Perks description and code) is still a draft in her Wire inbox; send the section link once this is live.
+- Added Duets Network as a partner from Cristina's 12/16 partner form: listed, community, weekly section, the seven categories Cristina picked (Facilities & Venues left off). Section page /p/cjsj9glzzimdnxubsjr9vnpb/. Maayan's reply on the "Great connecting yesterday: Duets x Asset Arena Wire" thread (Perks description and code) is still a draft in her Wire inbox; send the section link once this is live.
 
 ### 2026-12-16, Maayan's Claude (partner perk codes)
 - Set up partner perk codes in Stripe at Maayan's request: the coupon WIREPARTNER20 (20% off, applies once, limited to the single release and founding products) and the first two promotion codes, for Duets and Leadout Innovation. Both wire checkout links (single release and founding) now take promotion codes. No other payment link on the account changed. A founding member who uses a code pays $960 for year one and renews at $1,200.
