@@ -124,5 +124,32 @@
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-14"
+  },
+  {
+    "id": "duets-network",
+    "name": "Duets Network",
+    "url": "https://www.duets.network/",
+    "description": "A network that matches founders in sports, music AI, gaming and creator tech with the investors who fit them.",
+    "listed": true,
+    "type": "community",
+    "logo": "https://www.duets.network/assets/brand/duets-logo.png",
+    "code": "cjsj9glzzimdnxubsjr9vnpb",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Youth Sports",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "other",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-17"
   }
 ]
