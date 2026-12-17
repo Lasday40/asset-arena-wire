@@ -1965,8 +1965,21 @@ def build_sitemap(cfg, releases):
 
 # ---------------------------------------------------------------- main
 
+INDEX_HREF = re.compile(r'href="([^"]*?)index\.html([?#][^"]*)?"')
+
+
+def clean_href(m):
+    """href="partners/index.html" -> href="partners/", so Google only sees one URL per page."""
+    prefix, frag = m.group(1), m.group(2) or ""
+    if prefix and not prefix.endswith("/"):
+        return m.group(0)
+    return f'href="{prefix or "./"}{frag}"'
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".html":
+        text = INDEX_HREF.sub(clean_href, text)
     path.write_text(text, encoding="utf-8")
 
 

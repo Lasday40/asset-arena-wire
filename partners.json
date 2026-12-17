@@ -150,5 +150,32 @@
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-17"
+  },
+  {
+    "id": "peakconf",
+    "name": "PEAKCONF",
+    "url": "https://peakconf.com/",
+    "description": "The global home of sports tech and innovation, with its yearly conference in Las Vegas.",
+    "listed": true,
+    "type": "media",
+    "logo": "",
+    "code": "14v9cfpeovlmcqaiiunalvtj",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Youth Sports",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "other",
+    "format": "RSS feed",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-17"
   }
 ]
