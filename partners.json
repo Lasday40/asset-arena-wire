@@ -172,8 +172,8 @@
     ],
     "sports": [],
     "topics": [],
-    "platform": "other",
-    "format": "RSS feed",
+    "platform": "mailchimp",
+    "format": "Weekly section",
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-17"

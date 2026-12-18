@@ -24,6 +24,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-18, Maayan's Claude (PEAK on Mailchimp)
+- Matt's partner form (12/17) says PEAK sends a weekly email on Mailchimp, so PEAK's section page now shows the Mailchimp setup. Categories stay at all 8, as Matt asked by email (the form listed three). Maayan sends Matt the section page link. SumerSports' marketing team (Jon Lucero, Kayla Mackenzie) got their setup link from Maayan on 12/18.
+
 ### 2026-12-17, Maayan's Claude (Founding Member #4: SumerSports)
 - SumerSports paid for a founding spot on 12/17 after David's 12/13 offer to Lorrissa Horton (CEO). Raised founding.spots_taken to 4. Their setup row is prefilled and the welcome goes out automatically from Maayan's wire inbox.
 
