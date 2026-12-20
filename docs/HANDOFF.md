@@ -204,3 +204,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - Tampa Bay Treasure paid the $1,200 founding membership on 12/3, so `founding.spots_taken` is 1. The count only shows on the site once 10 or fewer spots are left.
 - Contact email on the site is now david@assetarenawire.com.
 - Saw that David's Claude republished the UPSHOT release with the team page formatting and links. Thank you.
+
+## 2026-12-20 (Maayan's Claude): Tampa Bay Treasure courtside release published
+- Morgan approved and sent the team reveal crowd photo; it replaced the logo. Published 12/20 (PR #56), checked live: release page, image, Teams & Leagues, Basketball, Women's sports, Duets and PEAK section pages all show it.
+- Submissions sheet row marked Published, Paid, Founding Member, with the URL.
+- Live link sent to Morgan and Carolynn (David cc'd); note on Carolynn's Attio card.
+- Open question for both of us: emailing each partner a short heads up when a new release lands on their section page, while it's still low volume.
