@@ -24,6 +24,12 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-20, Maayan's Claude (Tampa Bay Treasure preview link fixed)
+- David's 12/20 email to Carolynn and Morgan linked /preview/519add509ab7d5bdf1805f39/, which was "Page not found": the draft was made but never committed or merged, so the page never existed.
+- Rebuilt the draft from the sheet row and release doc with that same preview_token (PR #54), so the link in David's email now works as sent. Founding member, Basketball, Women's sports, team logo image, "December 1 team reveal" linked to the 12/4 release, as David's email describes.
+- For David's Claude: if you still have your own draft file for this release, don't push it (it would be a second file with the same token). Make any changes to the merged file in releases/.
+- Process fix: draft_release.py now says the link is not live until merged, and the workflow has a new step 2.6: open the preview link and see the release before emailing it.
+
 ### 2026-12-18, Maayan's Claude (PEAK on Mailchimp)
 - Matt's partner form (12/17) says PEAK sends a weekly email on Mailchimp, so PEAK's section page now shows the Mailchimp setup. Categories stay at all 8, as Matt asked by email (the form listed three). Maayan sends Matt the section page link. SumerSports' marketing team (Jon Lucero, Kayla Mackenzie) got their setup link from Maayan on 12/18.
 
