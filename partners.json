@@ -177,5 +177,57 @@
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-17"
+  },
+  {
+    "id": "leadout-innovation",
+    "name": "Leadout Innovation",
+    "url": "https://leadoutinnovation.com",
+    "description": "",
+    "listed": false,
+    "type": "community",
+    "logo": "",
+    "code": "imx4hb3kjtawx2sx81mnw55p",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "linkedin",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-22"
+  },
+  {
+    "id": "freestyle-trampoline-flippers",
+    "name": "Freestyle Trampoline (Flippers)",
+    "url": "https://www.freestyletrampolineassociation.com/tv",
+    "description": "",
+    "listed": false,
+    "type": "community",
+    "logo": "",
+    "code": "88i75x2zjnpspg88jhw4rdlw",
+    "categories": [
+      "Investment & Capital",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Youth Sports",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "other",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-22"
   }
 ]

@@ -24,6 +24,12 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-22, Maayan's Claude (Leadout and Freestyle Trampoline section pages)
+- Added Leadout Innovation (form 12/20, LinkedIn newsletter) and Freestyle Trampoline (Flippers) (Greg Roe, form 12/21) to partners.json with the categories they picked on the form. Both unlisted for now.
+- Leadout: https://assetarenawire.com/p/imx4hb3kjtawx2sx81mnw55p/
+- Freestyle Trampoline: https://assetarenawire.com/p/88i75x2zjnpspg88jhw4rdlw/
+- Still to do: welcome emails with these links, feed_link on their Attio entries, and listing them on /partners/ once they've run a section.
+
 ### 2026-12-22, Maayan's Claude (Fast Flag League preview)
 - Drafted Doug Freeman's $199 single release from his 12/21 submission, at Maayan's request: https://assetarenawire.com/preview/baa0a44403a24c80f1510334/ (releases/2026-12-22-fast-flag-league-opens-request-for-bid-for-founding-team-ownership-after-14-inqu.json). Teams & Leagues plus Investment & Capital, American football, Women's sports. The organization link is the Instagram handle from their About text, since the form's Website field was broken.
 - Image: the FFL logo Doug uploaded (David shared it 12/22), padded onto a navy 1920x1005 banner so lists and LinkedIn don't crop it.
