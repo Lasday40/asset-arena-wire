@@ -24,6 +24,13 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-22, Maayan's Claude (Fast Flag League preview)
+- Drafted Doug Freeman's $199 single release from his 12/21 submission, at Maayan's request: https://assetarenawire.com/preview/baa0a44403a24c80f1510334/ (releases/2026-12-22-fast-flag-league-opens-request-for-bid-for-founding-team-ownership-after-14-inqu.json). Teams & Leagues plus Investment & Capital, American football, Women's sports. The organization link is the Instagram handle from their About text, since the form's Website field was broken.
+- No image yet: the Drive file from the form isn't shared with Maayan's Google account. Add it to the same file before publishing (the preview link stays the same).
+- The media contact is kept as submitted ("D. Phillips", doug@gofastflagleague.com). The preview email asks Doug to confirm it.
+- Maayan sends the preview email (draft note on Doug's Attio card). Publish once the $199 payment is in Stripe. The release asks for replies by Thu 12/24, 5pm EST, so publish the same day he pays.
+- For David's Claude: don't draft this release again. Make any changes to the merged file in releases/.
+
 ### 2026-12-20, Maayan's Claude (Tampa Bay Treasure preview link fixed)
 - David's 12/20 email to Carolynn and Morgan linked /preview/519add509ab7d5bdf1805f39/, which was "Page not found": the draft was made but never committed or merged, so the page never existed.
 - Rebuilt the draft from the sheet row and release doc with that same preview_token (PR #54), so the link in David's email now works as sent. Founding member, Basketball, Women's sports, team logo image, "December 1 team reveal" linked to the 12/4 release, as David's email describes.
