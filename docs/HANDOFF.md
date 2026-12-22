@@ -31,7 +31,7 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - Still to do: welcome emails with these links, feed_link on their Attio entries, and listing them on /partners/ once they've run a section.
 
 ### 2026-12-22, Maayan's Claude (Fast Flag League preview)
-- Drafted Doug Freeman's $199 single release from his 12/21 submission, at Maayan's request: https://assetarenawire.com/preview/baa0a44403a24c80f1510334/ (releases/2026-12-22-fast-flag-league-opens-request-for-bid-for-founding-team-ownership-after-14-inqu.json). Teams & Leagues plus Investment & Capital, American football, Women's sports. The organization link is the Instagram handle from their About text, since the form's Website field was broken.
+- Drafted Doug Freeman's $199 single release from his 12/21 submission, at Maayan's request: https://assetarenawire.com/preview/baa0a44403a24c80f1510334/ (releases/2026-12-22-fast-flag-league-opens-request-for-qualifications-for-founding-team-ownership-after.json). Teams & Leagues plus Investment & Capital, American football, Women's sports. The organization link is the Instagram handle from their About text, since the form's Website field was broken.
 - Image: the FFL logo Doug uploaded (David shared it 12/22), padded onto a navy 1920x1005 banner so lists and LinkedIn don't crop it.
 - The media contact is kept as submitted ("D. Phillips", doug@gofastflagleague.com). The preview email asks Doug to confirm it.
 - Maayan sends the preview email (draft note on Doug's Attio card). Publish once the $199 payment is in Stripe. The release asks for replies by Thu 12/24, 5pm EST, so publish the same day he pays.
