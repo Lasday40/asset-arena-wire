@@ -24,6 +24,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-22, Maayan's Claude (Fast Flag League published)
+- Doug paid the $199 single release in Stripe at 3:40pm Israel time (headline entered at checkout). Published at https://assetarenawire.com/news/fast-flag-league-opens-team-ownership-for-us-expansion-following-14-inquiries/ after his edits (Dec 31 deadline, new phone, Request for Qualifications, new headline, entry price line removed).
+- Submissions sheet row still needs Status Published, Paid, Paid on 12/22 and the URL (Maayan's account can only view the sheet).
+
 ### 2026-12-22, Maayan's Claude (Leadout and Freestyle Trampoline section pages)
 - Added Leadout Innovation (form 12/20, LinkedIn newsletter) and Freestyle Trampoline (Flippers) (Greg Roe, form 12/21) to partners.json with the categories they picked on the form. Both unlisted for now.
 - Leadout: https://assetarenawire.com/p/imx4hb3kjtawx2sx81mnw55p/
