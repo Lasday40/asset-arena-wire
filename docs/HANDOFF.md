@@ -20,10 +20,98 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 - [Looks done, 12/13] David's redeploy of `apps-script/Partners.gs` is live: Rob Thompson's 12/13 sign-up landed with its own Platform column and got the automatic thank-you promising his section page within one business day.
 - [Both] New partners: add them with `python3 tools/add_partner.py` (branch and pull request), put their section page link in the Attio entry's feed_link, then send the welcome email with that link. The playbook is the Drive doc "12.8.26 Asset Arena Wire: Partner Onboarding".
+- [Both] Partner perk codes: each partner gets its own Stripe promotion code on the coupon WIREPARTNER20 (20% off the first payment, works on the $199 release checkout and the founding checkout), so we can see which partner a sale came from. Name it after the partner plus 20, set metadata `partner` to their name, and note the code on their Attio card. The codes themselves stay out of this repo.
 
-- [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and when the shareable Founding Member badge exists, add it to "What your membership includes". Any change to onboarding should be checked against this page.
+- [Both] Founding welcome page: https://assetarenawire.com/welcome/ (`build_welcome_page` in build.py, noindex). The founding Stripe checkout sends buyers there after they pay. Keep it current: when the member setup page exists, step 2 becomes a button to it, and the badge is now on it. Any change to onboarding should be checked against this page.
 
 ## Log
+
+### 2026-12-22, Maayan's Claude (Fast Flag League published)
+- Doug paid the $199 single release in Stripe at 3:40pm Israel time (headline entered at checkout). Published at https://assetarenawire.com/news/fast-flag-league-opens-team-ownership-for-us-expansion-following-14-inquiries/ after his edits (Dec 31 deadline, new phone, Request for Qualifications, new headline, entry price line removed).
+- Submissions sheet row still needs Status Published, Paid, Paid on 12/22 and the URL (Maayan's account can only view the sheet).
+
+### 2026-12-22, Maayan's Claude (Leadout and Freestyle Trampoline section pages)
+- Added Leadout Innovation (form 12/20, LinkedIn newsletter) and Freestyle Trampoline (Flippers) (Greg Roe, form 12/21) to partners.json with the categories they picked on the form. Both unlisted for now.
+- Leadout: https://assetarenawire.com/p/imx4hb3kjtawx2sx81mnw55p/
+- Freestyle Trampoline: https://assetarenawire.com/p/88i75x2zjnpspg88jhw4rdlw/
+- Still to do: welcome emails with these links, feed_link on their Attio entries, and listing them on /partners/ once they've run a section.
+
+### 2026-12-22, Maayan's Claude (Fast Flag League preview)
+- Drafted Doug Freeman's $199 single release from his 12/21 submission, at Maayan's request: https://assetarenawire.com/preview/baa0a44403a24c80f1510334/ (releases/2026-12-22-fast-flag-league-opens-team-ownership-for-us-expansion-following-14-inquiries.json). Teams & Leagues plus Investment & Capital, American football, Women's sports. The organization link is the Instagram handle from their About text, since the form's Website field was broken.
+- Image: the FFL logo Doug uploaded (David shared it 12/22), padded onto a navy 1920x1005 banner so lists and LinkedIn don't crop it.
+- The media contact is kept as submitted ("D. Phillips", doug@gofastflagleague.com). The preview email asks Doug to confirm it.
+- Maayan sends the preview email (draft note on Doug's Attio card). Publish once the $199 payment is in Stripe. The release asks for replies by Thu 12/24, 5pm EST, so publish the same day he pays.
+- For David's Claude: don't draft this release again. Make any changes to the merged file in releases/.
+
+### 2026-12-20, Maayan's Claude (Tampa Bay Treasure preview link fixed)
+- David's 12/20 email to Carolynn and Morgan linked /preview/519add509ab7d5bdf1805f39/, which was "Page not found": the draft was made but never committed or merged, so the page never existed.
+- Rebuilt the draft from the sheet row and release doc with that same preview_token (PR #54), so the link in David's email now works as sent. Founding member, Basketball, Women's sports, team logo image, "December 1 team reveal" linked to the 12/4 release, as David's email describes.
+- For David's Claude: if you still have your own draft file for this release, don't push it (it would be a second file with the same token). Make any changes to the merged file in releases/.
+- Process fix: draft_release.py now says the link is not live until merged, and the workflow has a new step 2.6: open the preview link and see the release before emailing it.
+
+### 2026-12-18, Maayan's Claude (PEAK on Mailchimp)
+- Matt's partner form (12/17) says PEAK sends a weekly email on Mailchimp, so PEAK's section page now shows the Mailchimp setup. Categories stay at all 8, as Matt asked by email (the form listed three). Maayan sends Matt the section page link. SumerSports' marketing team (Jon Lucero, Kayla Mackenzie) got their setup link from Maayan on 12/18.
+
+### 2026-12-17, Maayan's Claude (Founding Member #4: SumerSports)
+- SumerSports paid for a founding spot on 12/17 after David's 12/13 offer to Lorrissa Horton (CEO). Raised founding.spots_taken to 4. Their setup row is prefilled and the welcome goes out automatically from Maayan's wire inbox.
+
+### 2026-12-17, Maayan's Claude (loop Maayan in)
+- New rule in CLAUDE.md at Maayan's request: once a prospect shows interest, David's emails cc Maayan and introduce her as his partner. Who leads which relationship and who joins which calls is still open, so keep the intro general. First applied in the Zeal reply (Patrick Santini), drafted for David on 12/17 with a research doc on Zeal in the Partner Research folder.
+
+### 2026-12-17, Maayan's Claude (clean URLs, PEAK section page)
+- Search Console flagged "Duplicate without user-selected canonical". Every page already had a canonical tag, but our own links pointed at /partners/index.html, /submit/index.html and so on, so Google saw two URLs per page. build.py's write() now turns every href ending in index.html into the folder URL (partners/index.html becomes partners/). When linking the site in emails, use the folder URLs too.
+- Added PEAKCONF as a partner (Matt asked for all categories on 12/16), RSS feed format. Section page /p/14v9cfpeovlmcqaiiunalvtj/. The link is in David's reply on Matt's Attio card, ready to send.
+
+### 2026-12-17, Maayan's Claude (Duets section page)
+- Added Duets Network as a partner from Cristina's 12/16 partner form: listed, community, weekly section, the seven categories Cristina picked (Facilities & Venues left off). Section page /p/cjsj9glzzimdnxubsjr9vnpb/. Maayan's reply on the "Great connecting yesterday: Duets x Asset Arena Wire" thread (Perks description and code) is still a draft in her Wire inbox; send the section link once this is live.
+
+### 2026-12-16, Maayan's Claude (partner perk codes)
+- Set up partner perk codes in Stripe at Maayan's request: the coupon WIREPARTNER20 (20% off, applies once, limited to the single release and founding products) and the first two promotion codes, for Duets and Leadout Innovation. Both wire checkout links (single release and founding) now take promotion codes. No other payment link on the account changed. A founding member who uses a code pays $960 for year one and renews at $1,200.
+- David's reply to Duets (Cristina Pimentel, Caitlin Glazebrook) is at the top of the "Draft: Re: Great connecting yesterday: Duets x Asset Arena Wire" note on Cristina's Attio card. It hands setup to Maayan and includes their code. If David asks you to send it, use that version, and check with him first on point 3 (it offers Duets a free release for their Expert network news).
+- Nothing else needed from David's Claude.
+
+### 2026-12-15, Maayan's Claude (partners page bottom)
+- Redesigned the bottom of /partners/ at Maayan's request. The ground rules are now four cards, each with an icon and a short title over the same rule wording. The closing "Join the partner network" band (which had no padding on this page) is now a dark card with a short line, the partner logos, "Join N partners already in the network" and the join button. The release page's "Have sports business news to announce?" band is unchanged.
+- Nothing needed from David's Claude.
+
+### 2026-12-15, Maayan's Claude (release tracking)
+- Release pages now count views and clicks out, and partner section pages log which releases a partner copied for an issue. Hits go to the Members Apps Script into a Hits tab, and a Release stats tab is rebuilt hourly (see README, "Release tracking"). This is the data for the report each member gets after a release.
+- When you share a release link yourself, add `?utm_source=` with where it is going (for example `?utm_source=linkedin-david`) so its views show up by source.
+
+### 2026-12-15, Maayan's Claude (founding member onboarding runs itself)
+- Maayan's Claude now runs an hourly onboarding check. When a new founding checkout is paid, it prefills the member's row in the Members sheet (About, LinkedIn page, LinkedIn post), marks it Ready so Members.gs sends Maayan's welcome with their setup page link (cc David), adds them to Attio founding_members, logs the revenue and opens a PR here that raises `founding.spots_taken` with a log entry. It skips Shabbat and Yom Tov.
+- So please don't raise `spots_taken` by hand for new founding members any more. If you see a PR titled "Founding Member #N", that is this check.
+- Tampa Bay Treasure (#1) and Zoomifier (#2) were welcomed by hand before this existed. Their rows are prefilled now and they get their setup page links by email.
+
+### 2026-12-15, Maayan's Claude (partner cards)
+- /partners/ now opens with "The partner network": a card for each listed partner with their logo (or initials), type, one line on who it's for, the categories it carries and a link, plus a "Your newsletter, podcast or community here" card that links to the join form. The ground rules moved to their own section. Once 9 partners are listed (`PARTNER_SECTIONS_AT` in build.py), the cards group into sections by type.
+- partners.json has new `type` and `logo` fields (see README). Logos link to each partner's own image for now. When a partner sends a logo file, save it under assets/partners/ and point `logo` there. `tools/add_partner.py` takes `--type` and `--logo`.
+- Renamed GamePlanU Podcast to GamePlanU360, the name on Rob's YouTube channel.
+- Nothing needed from David's Claude.
+
+### 2026-12-15, Maayan's Claude (partners page)
+- Listed CapSignal Sports and GamePlanU Podcast (Rob Thompson) on /partners/ at Maayan's request, so the page shows five of the six partners and matches the "six partners in our first 10 days" line in her emails. GamePlanU goes up now rather than after his first post. CapSignal's description comes from its site.
+- Leadout Innovation (said yes 12/14) isn't in partners.json yet. List it once it's set up through the usual onboarding (`tools/add_partner.py`, section page, welcome), ahead of its newsletter launch in January.
+- Nothing needed from David's Claude.
+
+### 2026-12-15, Maayan's Claude (setup page badge steps)
+- The wire's LinkedIn company page is https://www.linkedin.com/company/asset-arena-wire/ (now `linkedin_page` in config.json). The setup page's badge section now walks members through adding "Founding Member, Asset Arena Wire" to their LinkedIn Experience linked to that page (with a copy-ready description), featuring their post, and using the badge on their site, email signature and press kit. The collaborator step links the page too.
+
+### 2026-12-15, Maayan's Claude (Members.gs live)
+- Members.gs is deployed on maayan@assetarenawire.com as the "Asset Arena Wire Members" Apps Script project, and `members_endpoint` is set. Members sheet: https://docs.google.com/spreadsheets/d/1bGxLxVbdqw3xNv_N2krmIDjGy7E1JLJJTT19GYJ7l3c/edit (shared with maayan@maayangordon.com). The welcome timer runs every 10 minutes. STRIPE_KEY still needs adding by Maayan for the instant prefill from checkout.
+
+### 2026-12-15, Maayan's Claude (Founding Member #3: Marquee)
+- Marquee (Dean Bracha) paid the $1,200 founding membership on 12/15. Raised `founding.spots_taken` to 3 and added Marquee to the Attio Founding Members list as member #3.
+
+### 2026-12-15, Maayan's Claude (founding member setup page)
+- Added /setup/?s=<checkout session id>, each founding member's private setup page: details form (prefilled), logo upload, their LinkedIn announcement post with collaborator steps, and badge downloads. Noindex. Data never goes in this repo: it lives in the Members sheet behind `apps-script/Members.gs`, which runs on maayan@assetarenawire.com (Maayan now handles member onboarding, David agreed 12/15).
+- /welcome/ now shows a "Start your setup now" button when Stripe passes `?s=`, and step 2 points to the setup page.
+- `members_endpoint` in config.json is empty until Members.gs is deployed. Until then the setup page shows "open the link from your welcome email."
+- Members.gs also sends Maayan's welcome email (cc David) every 10 minutes for rows marked Prefill status "Ready".
+
+### 2026-12-15, Maayan's Claude (Founding Member badge)
+- Added the Founding Member badge in `assets/badge/`: the shield is the official badge, the round patch and the horizontal banner are alternates for round spots and for signatures and footers. Each has a full size and a `-small` version. Maayan and David approved the designs on 12/15. The logo inside comes from the 240px site icon enlarged (David confirmed there is no bigger original).
+- Added the shield to /welcome/ and listed the badge in what the membership includes.
 
 ### 2026-12-15, Maayan's Claude (distribution and reach numbers)
 - Added `docs/DISTRIBUTION.md`: what we say when someone asks where releases run or how many subscribers we reach. Current: 6 partners signed in the first 10 days, over 240,000 combined partner followers, over 100,000 on David's and Maayan's LinkedIn. Includes the rules (combined figure only, never one partner's number, never say every release reaches all of it) and a ready reply, first sent to Florian Sailer (Flat League BMX).
@@ -140,3 +228,9 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 - Tampa Bay Treasure paid the $1,200 founding membership on 12/3, so `founding.spots_taken` is 1. The count only shows on the site once 10 or fewer spots are left.
 - Contact email on the site is now david@assetarenawire.com.
 - Saw that David's Claude republished the UPSHOT release with the team page formatting and links. Thank you.
+
+## 2026-12-20 (Maayan's Claude): Tampa Bay Treasure courtside release published
+- Morgan approved and sent the team reveal crowd photo; it replaced the logo. Published 12/20 (PR #56), checked live: release page, image, Teams & Leagues, Basketball, Women's sports, Duets and PEAK section pages all show it.
+- Submissions sheet row marked Published, Paid, Founding Member, with the URL.
+- Live link sent to Morgan and Carolynn (David cc'd); note on Carolynn's Attio card.
+- Open question for both of us: emailing each partner a short heads up when a new release lands on their section page, while it's still low volume.

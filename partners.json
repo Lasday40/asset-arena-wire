@@ -5,6 +5,8 @@
     "url": "https://youthsportsbusinessreport.com/",
     "description": "Daily news on the business of youth sports, for investors, operators and brands.",
     "listed": true,
+    "type": "site",
+    "logo": "https://i0.wp.com/youthsportsbusinessreport.com/wp-content/uploads/2024/05/cropped-Youth-Sports-Business-Report-IG3.png?fit=192%2C192&ssl=1",
     "code": "55pe8mrqwzmexk87ds6aza2r",
     "categories": [
       "Youth Sports"
@@ -23,6 +25,8 @@
     "url": "https://suitsandhoodies.beehiiv.com/",
     "description": "A twice-weekly newsletter on the tech decisions shaping college athletic departments.",
     "listed": true,
+    "type": "newsletter",
+    "logo": "https://media.beehiiv.com/cdn-cgi/image/format=auto,fit=scale-down,width=400,onerror=redirect/uploads/publication/logo/be7e2614-c994-4f61-8db9-d557d626b10d/F1D37EB6-188C-4722-A868-9A16BCB6FCA3.png",
     "code": "wwm5pqaatpidasdj5e49mfjj",
     "categories": [
       "Sports Tech",
@@ -46,6 +50,8 @@
     "url": "https://healthysportsparents.com",
     "description": "Daily video, a weekly podcast and a Friday email helping parents use youth sports to raise great humans.",
     "listed": true,
+    "type": "media",
+    "logo": "https://cdn-healthysportsparents.b-cdn.net/wp-content/uploads/2026/05/cropped-favicon-scaled-1-192x192.webp",
     "code": "w9j9p93td3tc63hu9qxfexaq",
     "categories": [
       "Youth Sports"
@@ -62,8 +68,10 @@
     "id": "capsignal-sports",
     "name": "CapSignal Sports",
     "url": "https://capsignalsports.com/",
-    "description": "",
-    "listed": false,
+    "description": "A newsletter every other Wednesday with capital insights for early-stage sports founders, from pre-seed to Series A.",
+    "listed": true,
+    "type": "newsletter",
+    "logo": "https://media.beehiiv.com/cdn-cgi/image/format=auto,fit=scale-down,width=400,onerror=redirect/uploads/publication/logo/56583a1a-4474-469b-94e8-ab16ca5e390c/CAPSIGNAL_SPORTS_LOGO.png",
     "code": "z0oiq2o35u2kmpsnk5nl1vq2",
     "categories": [
       "Investment & Capital"
@@ -96,10 +104,12 @@
   },
   {
     "id": "gameplanu-podcast",
-    "name": "GamePlanU Podcast",
+    "name": "GamePlanU360",
     "url": "https://www.youtube.com/@thegameplanu",
-    "description": "Rob Thompson's podcast on sports innovation, athlete entrepreneurship and investment.",
-    "listed": false,
+    "description": "Rob Thompson's podcast series on the business of sports: innovation, athlete entrepreneurship and investment.",
+    "listed": true,
+    "type": "podcast",
+    "logo": "https://yt3.googleusercontent.com/1LPdOxYd2phVUtEI8UxssuAgru3_bg2djKtxTqxZl2lwlSiZD1wNRA4llQT7EG1N1-bZodb-Zg=s176-c-k-c0x00ffffff-no-rj",
     "code": "19as15yu70se4o04i97eaz2h",
     "categories": [
       "Investment & Capital",
@@ -114,5 +124,110 @@
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-14"
+  },
+  {
+    "id": "duets-network",
+    "name": "Duets Network",
+    "url": "https://www.duets.network/",
+    "description": "A network that matches founders in sports, music AI, gaming and creator tech with the investors who fit them.",
+    "listed": true,
+    "type": "community",
+    "logo": "https://www.duets.network/assets/brand/duets-logo.png",
+    "code": "cjsj9glzzimdnxubsjr9vnpb",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Teams & Leagues",
+      "NIL & Athletes",
+      "Youth Sports",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "other",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-17"
+  },
+  {
+    "id": "peakconf",
+    "name": "PEAKCONF",
+    "url": "https://peakconf.com/",
+    "description": "The global home of sports tech and innovation, with its yearly conference in Las Vegas.",
+    "listed": true,
+    "type": "media",
+    "logo": "",
+    "code": "14v9cfpeovlmcqaiiunalvtj",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Youth Sports",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "mailchimp",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-17"
+  },
+  {
+    "id": "leadout-innovation",
+    "name": "Leadout Innovation",
+    "url": "https://leadoutinnovation.com",
+    "description": "",
+    "listed": false,
+    "type": "community",
+    "logo": "",
+    "code": "imx4hb3kjtawx2sx81mnw55p",
+    "categories": [
+      "Investment & Capital",
+      "Sports Tech",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "linkedin",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-22"
+  },
+  {
+    "id": "freestyle-trampoline-flippers",
+    "name": "Freestyle Trampoline (Flippers)",
+    "url": "https://www.freestyletrampolineassociation.com/tv",
+    "description": "",
+    "listed": false,
+    "type": "community",
+    "logo": "",
+    "code": "88i75x2zjnpspg88jhw4rdlw",
+    "categories": [
+      "Investment & Capital",
+      "Teams & Leagues",
+      "Facilities & Venues",
+      "NIL & Athletes",
+      "Youth Sports",
+      "Media & Sponsorship",
+      "Events"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "other",
+    "format": "Weekly section",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-22"
   }
 ]

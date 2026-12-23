@@ -239,7 +239,9 @@ def main(argv):
     path.write_text(json.dumps(release, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     base = CONFIG["base_url"].rstrip("/")
     print(f"Wrote {path.relative_to(ROOT)}")
-    print(f"Preview link (after merge): {base}/preview/{release['preview_token']}/")
+    print(f"Preview link: {base}/preview/{release['preview_token']}/")
+    print("NOT LIVE YET. This link is a 404 until the draft is committed and merged (step 5).")
+    print("Merge it now, open the link and see the release, and only then email it.")
     for w in warnings:
         print("Check: " + w)
     return 0

@@ -7,6 +7,7 @@
   "submit_endpoint": "https://script.google.com/macros/s/AKfycbysxs0yNC1JNInDFDAt4_S59810owzNLD6ORkaPHILI1Ye1v_HXywJdB9dNVlb5L31uEw/exec",
   "newsletter_url": "https://asset-arena-newsletter-ceb0e.beehiiv.com/",
   "linkedin_url": "https://www.linkedin.com/in/davidlasday/",
+  "linkedin_page": "https://www.linkedin.com/company/asset-arena-wire/",
   "categories": [
     "Investment & Capital",
     "Sports Tech",
@@ -74,10 +75,11 @@
   "founding": {
     "checkout_url": "https://buy.stripe.com/fZucN46hx9CffPR7Sn7g403",
     "spots_total": 15,
-    "spots_taken": 2,
+    "spots_taken": 4,
     "regular_price": "$2,400",
     "show_count_at": 10
   },
   "partner_endpoint": "https://script.google.com/macros/s/AKfycbyeF4qCop5xPFDqb-5QNkvvTTBBdr4iohPrdJZT83hoqVVVppZokijU101sLMNlpji2/exec",
+  "members_endpoint": "https://script.google.com/macros/s/AKfycbwzEEzHsChWPA4fgcnswZtLK3n6ni3TDh71QhgzipQ4OpQjYD0qtflBeL5siGwHzvy1Kw/exec",
   "single_release_checkout_url": "https://buy.stripe.com/9B68wO21heWzavx6Oj7g404"
 }

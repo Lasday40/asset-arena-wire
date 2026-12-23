@@ -47,6 +47,28 @@ CODE_RE = re.compile(r"^[a-z0-9]{20,64}$")
 LIVE = {"sports": set(), "topics": set()}  # sports and topics with a published release get a page and feed
 PARTNER_FORMATS = ("RSS feed", "Weekly section", "Pick and post")
 SECTION_STYLES = ("full", "compact")
+# Partner types for the /partners/ cards: label on the card, the group it sits in once the
+# page has PARTNER_SECTIONS_AT or more listed partners, and the line at the bottom of the card.
+PARTNER_TYPES = {
+    "newsletter": ("Newsletter", "Newsletters", "Read the newsletter"),
+    "podcast": ("Podcast", "Podcasts and video", "Watch the show"),
+    "site": ("News site", "News sites", "Visit the site"),
+    "community": ("Community", "Communities and media", "Visit the community"),
+    "media": ("Media brand", "Communities and media", "Visit the site"),
+}
+PARTNER_SECTIONS_AT = 9  # group the partner cards by type once this many partners are listed
+PARTNER_LOGO_STACK = 6  # logos shown in the closing call to action on /partners/
+# Line icons for the ground rules on /partners/ (24px grid, drawn in currentColor).
+_RULE_SVG = ('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+             'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{}</svg>')
+RULE_ICONS = {
+    "tag": _RULE_SVG.format('<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.3 7.3a1 1 0 0 1-1.4 0z"/>'
+                            '<circle cx="8" cy="8" r="1.4"/>'),
+    "link": _RULE_SVG.format('<rect x="2.8" y="11.9" width="12.4" height="6.2" rx="3.1" transform="rotate(-45 9 15)"/>'
+                             '<rect x="8.8" y="5.9" width="12.4" height="6.2" rx="3.1" transform="rotate(-45 15 9)"/>'),
+    "skip": _RULE_SVG.format('<path d="M5.5 5.5v13l9.5-6.5z"/><path d="M18.5 5.5v13"/>'),
+    "check": _RULE_SVG.format('<circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>'),
+}
 DEFAULT_SECTION_TITLE = "Press releases via Asset Arena Wire"
 DEFAULT_SECTION_NOTE = "Press releases supplied by the companies named, via Asset Arena Wire."
 
@@ -284,6 +306,11 @@ def load_partners(cfg):
             errors.append(f"{name}: format must be one of {', '.join(PARTNER_FORMATS)}")
         if p.get("style", "full") not in SECTION_STYLES:
             errors.append(f"{name}: style must be full or compact")
+        if p.get("type") and p["type"] not in PARTNER_TYPES:
+            errors.append(f"{name}: type must be one of {', '.join(PARTNER_TYPES)}")
+        logo = p.get("logo", "")
+        if logo and not (logo.startswith("https://") or (ROOT / logo).is_file()):
+            errors.append(f"{name}: logo must be an https link or a file in this repo, like assets/partners/{p['id']}.png")
         cadence = p.get("cadence_days", 7)
         if not isinstance(cadence, int) or not 1 <= cadence <= 31:
             errors.append(f"{name}: cadence_days must be a whole number from 1 to 31")
@@ -388,7 +415,56 @@ FONTS = (
 )
 
 
-def page(cfg, *, title, description, rel, body, path, og_type="website", extra_head="", og_image=None):
+# ---------------------------------------------------------------- release tracking
+
+# Counts views and clicks out on release pages, and partner copies on section pages, for release
+# reports. Hits go to the Members script (config "members_endpoint") into the Hits tab of the
+# Members sheet. No cookies: a random id in localStorage counts unique visitors.
+TRACK_JS = r"""
+(function () {
+  var E = __ENDPOINT__, T = __TRACK__;
+  if (!E || !navigator.sendBeacon) return;
+  var ua = navigator.userAgent || '';
+  if (navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit/i.test(ua)) return;
+  var vid = '';
+  try {
+    vid = localStorage.getItem('aaw_v');
+    if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('aaw_v', vid); }
+  } catch (e) {}
+  var q = new URLSearchParams(location.search), ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ref === location.hostname) ref = '';
+  function send(o) {
+    o.action = 'hit'; o.page = location.pathname; o.v = vid; o.ref = ref;
+    o.source = q.get('utm_source') || ''; o.medium = q.get('utm_medium') || '';
+    try { navigator.sendBeacon(E, JSON.stringify(o)); } catch (e) {}
+  }
+  window.aawHit = send;
+  if (T.kind !== 'release') return;
+  var seen = false;
+  try { seen = sessionStorage.getItem('aaw_seen' + location.pathname); sessionStorage.setItem('aaw_seen' + location.pathname, '1'); } catch (e) {}
+  if (!seen) send({kind: 'view', release: T.slug});
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.hostname === location.hostname || !/^https?:$/.test(u.protocol)) return;
+    send({kind: 'click', release: T.slug, target: u.href.slice(0, 300)});
+  }, true);
+})();
+"""
+
+
+def track_script(cfg, track):
+    """The tracking snippet for a page, or "" when there is no endpoint."""
+    endpoint = cfg.get("members_endpoint", "")
+    if not endpoint:
+        return ""
+    js = TRACK_JS.replace("__ENDPOINT__", json.dumps(endpoint)).replace("__TRACK__", json.dumps(track))
+    return "<script>" + js.replace("</", "<\\/") + "</script>"
+
+
+def page(cfg, *, title, description, rel, body, path, og_type="website", extra_head="", og_image=None, tail=""):
     canonical = cfg["base_url"].rstrip("/") + "/" + path
     og_image = og_image or cfg["base_url"].rstrip("/") + "/assets/asset-arena-wire-icon.png"
     card = "summary_large_image" if "/images/" in og_image else "summary"
@@ -450,6 +526,7 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
   </div>
   <div class="wrap fine">Releases are supplied by the organizations named in them and reviewed before publishing. &copy; {date.today().year} Asset Arena.</div>
 </footer>
+{tail}
 </body>
 </html>
 """
@@ -712,7 +789,8 @@ def build_release(cfg, r, preview=False):
                     path=f"preview/{r['preview_token']}/", og_type="article",
                     extra_head='<meta name="robots" content="noindex, nofollow">', og_image=og_image)
     return page(cfg, title=r["headline"], description=desc, rel=rel, body=body,
-                path=f"news/{r['slug']}/", og_type="article", extra_head=extra, og_image=og_image)
+                path=f"news/{r['slug']}/", og_type="article", extra_head=extra, og_image=og_image,
+                tail=track_script(cfg, {"kind": "release", "slug": r["slug"]}))
 
 
 def tag_chip(rel, kind, name):
@@ -1106,8 +1184,8 @@ def build_founding_page(cfg):
 def build_welcome_page(cfg):
     """Thank you page Stripe sends founding members to after they pay.
 
-    Keep it current: when the member setup page exists, step 2 becomes a button to it,
-    and when the shareable Founding Member badge exists, add it to the included list.
+    Stripe sends buyers here with ?s=<checkout id>, which turns on the Start your setup button.
+    Badge files live in assets/badge/ (shield is the official badge, plus patch and horizontal).
     """
     rel = "../"
     body = f"""
@@ -1122,9 +1200,10 @@ def build_welcome_page(cfg):
 <section class="section">
   <div class="wrap">
     <div class="section-head"><h2>What happens next</h2></div>
+    <p id="start-setup" hidden style="margin-bottom:28px"><a class="btn btn-accent" id="start-setup-btn" href="{rel}setup/index.html">Start your setup now</a></p>
     <ol class="steps">
       <li><span class="n">01</span><h3>Check your inbox</h3><p>Stripe sends your receipt right away. Maayan from our team will email you a personal welcome within one business day to get you set up.</p></li>
-      <li><span class="n">02</span><h3>Send us the basics</h3><p>Reply to that welcome with your logo (PNG), a short About paragraph about your company and your media contact. We'll use them on every release.</p></li>
+      <li><span class="n">02</span><h3>Finish your setup</h3><p>Your private setup page has your details already filled in. Check them, add your logo, and grab your Founding Member badge and a ready-to-post LinkedIn announcement. It's linked in your welcome email too.</p></li>
       <li><span class="n">03</span><h3>Send your first release</h3><p>Whenever you're ready. Dropping in a link to your release doc keeps all your formatting and links. We'll send you a private preview to approve before anything goes live.</p><p style="margin-top:14px"><a class="btn btn-accent" href="{rel}submit/index.html">Submit a release</a></p></li>
     </ol>
   </div>
@@ -1132,13 +1211,276 @@ def build_welcome_page(cfg):
 
 <section class="section alt">
   <div class="wrap narrow">
+    <img src="{rel}assets/badge/founding-member-shield-small.png" alt="Asset Arena Wire Founding Member badge" width="200" height="222" style="display:block;margin:0 auto 24px">
     <h2 class="form-h">What your membership includes</h2>
-    <p>Unlimited releases for a year, priority review, the Founding Member label on every release, distribution to our partner newsletters and communities, and a short report after every release. Your founding rate stays locked in for as long as you're a member.</p>
+    <p>Unlimited releases for a year, priority review, the Founding Member label on every release, your Founding Member badge to share on LinkedIn and your website, distribution to our partner newsletters and communities, and a short report after every release. Your founding rate stays locked in for as long as you're a member.</p>
     <p class="muted">Questions? Just reply to your welcome email. Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>.</p>
   </div>
-</section>"""
+</section>
+<script>
+(function () {{
+  var s = new URLSearchParams(location.search).get('s');
+  if (s && /^cs_(live|test)_/.test(s)) {{
+    var b = document.getElementById('start-setup-btn');
+    b.href = b.getAttribute('href').replace('index.html', '') + '?s=' + encodeURIComponent(s);
+    document.getElementById('start-setup').hidden = false;
+  }}
+}})();
+</script>"""
     return page(cfg, title="Welcome, Founding Member", description=f"Welcome to {cfg['site_name']}. Here's what happens next.",
                 rel=rel, body=body, path="welcome/", extra_head='<meta name="robots" content="noindex, nofollow">')
+
+
+SETUP_JS = r"""
+<script>
+const ENDPOINT = __ENDPOINT__;
+const S = new URLSearchParams(location.search).get('s') || '';
+const $ = (id) => document.getElementById(id);
+const FIELDS = ['company','website','billing_email','media_name','media_email','media_phone','approver','about','linkedin','upcoming'];
+function show(id) { ['loading','missing','setup'].forEach(x => $(x).hidden = x !== id); }
+function fill(m) {
+  FIELDS.forEach(k => { const el = $('f_' + k); if (el && m[k]) el.value = m[k]; });
+  document.querySelectorAll('.co').forEach(el => el.textContent = m.company || 'your company');
+  if (m.list_publicly) { const r = document.querySelector('input[name=list_publicly][value="' + m.list_publicly + '"]'); if (r) r.checked = true; }
+  if (m.logo_url) { $('logo_have').hidden = false; }
+  if (m.post) { $('post').value = m.post; $('post_ready').hidden = false; $('post_wait').hidden = true; }
+  if (m.submitted) { $('saved_note').hidden = false; }
+  $('exp_desc').value = 'Founding Member of Asset Arena Wire, the press release wire built for sports business. ' + (m.company || 'We') + ' shares its news through the wire and its network of sports newsletters, podcasts and media sites.';
+}
+async function load() {
+  if (!S || !ENDPOINT) { show('missing'); return; }
+  try {
+    const res = await fetch(ENDPOINT + '?action=member&s=' + encodeURIComponent(S));
+    const data = await res.json();
+    if (!data.ok) { show('missing'); return; }
+    fill(data.member); show('setup');
+  } catch (e) { show('missing'); }
+}
+function fileB64(file) {
+  return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = bad; r.readAsDataURL(file); });
+}
+$('setup-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!e.target.reportValidity()) return;
+  const btn = $('save'); const st = $('status');
+  const fields = {};
+  FIELDS.forEach(k => fields[k] = $('f_' + k).value);
+  const lp = document.querySelector('input[name=list_publicly]:checked'); fields.list_publicly = lp ? lp.value : '';
+  const body = { action: 'save', s: S, fields };
+  const file = $('f_logo').files[0];
+  if (file) {
+    if (file.size > 8 * 1024 * 1024) { st.textContent = 'That logo is over 8 MB. Please pick a smaller file.'; return; }
+    body.logo = { name: file.name, type: file.type, data: await fileB64(file) };
+  }
+  btn.disabled = true; st.textContent = 'Saving...';
+  try {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!data.ok) throw new Error();
+    st.textContent = 'Saved! Thank you, we have everything we need.';
+    if (file) $('logo_have').hidden = false;
+  } catch (err) {
+    st.textContent = 'Something went wrong saving. Please try again, or just reply to your welcome email.';
+  }
+  btn.disabled = false;
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('post').value); $('copy').textContent = 'Copied!'; }
+  catch (e) { $('post').select(); document.execCommand('copy'); $('copy').textContent = 'Copied!'; }
+  setTimeout(() => $('copy').textContent = 'Copy post', 2000);
+});
+$('copy_exp').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('exp_desc').value); } catch (e) { $('exp_desc').select(); document.execCommand('copy'); }
+  $('copy_exp').textContent = 'Copied!'; setTimeout(() => $('copy_exp').textContent = 'Copy description', 2000);
+});
+$('open_li').addEventListener('click', () => {
+  window.open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('post').value), '_blank', 'noopener');
+});
+load();
+</script>"""
+
+
+def build_setup_page(cfg):
+    """Private founding member setup page, opened as /setup/?s=<Stripe checkout session id>.
+
+    Data lives in the Members sheet on Maayan's wire Google account (apps-script/Members.gs),
+    never in this public repo. The page only shows anything for a valid paid checkout id.
+    """
+    rel = "../"
+    LI_PAGE = cfg.get("linkedin_page", "https://www.linkedin.com/company/asset-arena-wire/")
+    b = f"{rel}assets/badge/"
+    badge_links = "".join(
+        f'<li><img src="{b}founding-member-{n}-small.png" alt="" loading="lazy"><div><strong>{label}</strong><br>'
+        f'<a href="{b}founding-member-{n}.png" download>Full size</a> &middot; <a href="{b}founding-member-{n}-small.png" download>Small</a></div></li>'
+        for n, label in [("shield", "Shield, the official badge"), ("patch", "Round patch"), ("horizontal", "Horizontal, for email signatures and footers")]
+    )
+    body = f"""
+<section class="section setup-page">
+  <div class="wrap narrow">
+    <p class="eyebrow dark">Founding Member setup</p>
+    <div id="loading"><h1 class="page-title">Loading your setup page...</h1></div>
+    <div id="missing" hidden>
+      <h1 class="page-title">We couldn't find your setup page</h1>
+      <p class="section-intro">Please open the link from your welcome email. If it still doesn't work, just reply to that email and we'll sort it out.</p>
+    </div>
+    <div id="setup" hidden>
+      <h1 class="page-title">Welcome, <span class="co"></span>! Let's get you set up.</h1>
+      <p class="section-intro">This takes about five minutes. Everything here goes on your releases, so we only need it once. We filled in what we could find, so just check it and fix anything that's off.</p>
+      <p class="muted" id="saved_note" hidden>You've already saved your details. You can update them anytime here.</p>
+
+      <form id="setup-form" novalidate>
+        <h2 class="form-h">Part 1: Your details</h2>
+        <div class="grid">
+          <label class="full">Company name, as it should appear on releases<input id="f_company" required></label>
+          <label>Website<input id="f_website" type="url" placeholder="https://"></label>
+          <label>Your LinkedIn company page<input id="f_linkedin" type="url" placeholder="https://www.linkedin.com/company/..."></label>
+          <label class="full">Logo (PNG, ideally a transparent background and at least 400px wide)<input id="f_logo" type="file" accept="image/png,image/svg+xml,image/jpeg"><span class="muted" id="logo_have" hidden>We have your logo. Upload a new one only if you'd like to replace it.</span></label>
+          <label class="full"><span>About <span class="co"></span> (the short paragraph at the end of every release, 50 to 100 words)</span><textarea id="f_about" rows="5"></textarea></label>
+          <label>Media contact name<input id="f_media_name"></label>
+          <label>Media contact email<input id="f_media_email" type="email"></label>
+          <label>Media contact phone<input id="f_media_phone" type="tel"></label>
+          <label>Who should approve your release previews?<input id="f_approver" placeholder="Name and email (you, your PR agency or a teammate)"></label>
+          <label class="full">Billing email, for receipts and renewal reminders<input id="f_billing_email" type="email" required></label>
+          <label class="full">What's coming up? Your announcements for the next few months, one per line with a rough date<textarea id="f_upcoming" rows="4" placeholder="e.g. New team partnership, late January"></textarea></label>
+        </div>
+        <fieldset class="checks" style="margin-top:16px"><legend>Can we list you as a Founding Member on our site and on LinkedIn?</legend>
+          <label class="check"><input type="radio" name="list_publicly" value="Yes"><span>Yes</span></label>
+          <label class="check"><input type="radio" name="list_publicly" value="No"><span>No</span></label>
+        </fieldset>
+        <div class="submit-row">
+          <button class="btn btn-accent" id="save" type="submit">Save my details</button>
+          <p class="status" id="status" role="status"></p>
+        </div>
+      </form>
+
+      <h2 class="form-h" style="margin-top:56px">Part 2: Share the news</h2>
+      <p class="share-sub"><strong>Add Asset Arena Wire, David Lasday and Maayan Gordon as collaborators, and your post goes out to our combined network of over 100,000 followers.</strong></p>
+      <div id="post_wait"><p class="muted">We're writing an announcement post just for <span class="co"></span>. It will be ready here shortly, and we'll email you when it is.</p></div>
+      <div id="post_ready" hidden>
+        <p>We wrote an announcement you can post. It's yours, so edit anything you like.</p>
+        <textarea id="post" rows="9" style="width:100%"></textarea>
+        <div class="submit-row"><button class="btn btn-accent" type="button" id="copy">Copy post</button><button class="btn" type="button" id="open_li">Open LinkedIn</button></div>
+        <ol class="share-steps">
+          <li>Copy the post and open LinkedIn.</li>
+          <li>Paste it into a new post, and add your Founding Member badge from Part 3 as the image.</li>
+          <li>In the post settings, choose Add Collaborators and add <a href="{LI_PAGE}" target="_blank" rel="noopener">Asset Arena Wire</a>, David Lasday and Maayan Gordon.</li>
+          <li>Set the post to Anyone and publish. We'll accept right away so it shows up for our followers too.</li>
+        </ol>
+        <p class="muted">Don't see Add Collaborators? Tag Asset Arena Wire, David Lasday and Maayan Gordon in the post instead and we'll share it.</p>
+      </div>
+
+      <h2 class="form-h" style="margin-top:56px">Part 3: Your Founding Member badge</h2>
+      <p>Here's how our members use it. The first one matters most.</p>
+      <ol class="share-steps badge-steps">
+        <li><strong>Add it to your LinkedIn profile.</strong> On your personal profile, click Add profile section, then Add position. For the title, enter Founding Member. For the company, start typing Asset Arena Wire and pick <a href="{LI_PAGE}" target="_blank" rel="noopener">our company page</a> from the list, which puts our logo on your profile. Use the month you joined as the start date, and paste this as the description:
+          <textarea id="exp_desc" rows="3" readonly style="width:100%;margin-top:10px"></textarea>
+          <button class="btn" type="button" id="copy_exp" style="margin-top:8px">Copy description</button></li>
+        <li><strong>Feature your announcement.</strong> Once your post from Part 2 is live, click Add profile section, then Add featured, and pick your post so it sits at the top of your profile.</li>
+        <li><strong>Add it to your website.</strong> Put the shield in your footer or on your press page, linked to <a href="https://assetarenawire.com/">assetarenawire.com</a>.</li>
+        <li><strong>Add it to your email signature.</strong> The horizontal version is made for this.</li>
+        <li><strong>Use it in your press kit and investor updates</strong> wherever you share where your news goes out.</li>
+      </ol>
+      <p class="muted">And follow <a href="{LI_PAGE}" target="_blank" rel="noopener">Asset Arena Wire on LinkedIn</a> so you see every member's news.</p>
+      <ul class="badge-list">{badge_links}</ul>
+    </div>
+  </div>
+</section>
+<style>
+.setup-page .share-sub{{font-size:1.05rem}}
+.setup-page .share-steps{{margin:20px 0;padding-left:22px;line-height:1.7}}
+.setup-page .badge-list{{list-style:none;padding:0;display:grid;gap:18px}}
+.setup-page .badge-list li{{display:flex;gap:18px;align-items:center}}
+.setup-page .badge-list img{{width:120px;height:auto}}
+.setup-page textarea{{font:inherit}}
+.setup-page .submit-row{{display:flex;gap:12px;flex-wrap:wrap;align-items:center}}
+</style>
+""" + SETUP_JS.replace("__ENDPOINT__", json.dumps(cfg.get("members_endpoint", "")))
+    return page(cfg, title="Founding Member setup", description=f"Set up your {cfg['site_name']} Founding Membership.",
+                rel=rel, body=body, path="setup/", extra_head='<meta name="robots" content="noindex, nofollow">')
+
+
+def partner_initials(name):
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", name) if w and w.lower() not in ("the", "and", "of", "with")]
+    if len(words) == 1:  # one word, like GamePlanU360: use its capitals
+        caps = re.findall(r"[A-Z]", words[0])
+        return ("".join(caps[:2]) or words[0][:2]).upper()
+    return "".join(w[0] for w in words[:2]).upper() or "?"
+
+
+def partner_logo_src(p, rel):
+    logo = p.get("logo", "")
+    return logo if logo.startswith("https://") else (f"{rel}{logo}" if logo else "")
+
+
+def partner_logo_stack(partners, rel):
+    """Small partner logos (or initials) for the closing call to action on /partners/."""
+    out = []
+    for p in partners[:PARTNER_LOGO_STACK]:
+        src = partner_logo_src(p, rel)
+        initials = esc(partner_initials(p["name"]))
+        if src:
+            out.append(f'<span><img src="{esc(src)}" alt="" loading="lazy" '
+                       f'onerror="this.parentNode.classList.add(\'mono\');this.remove()"><b>{initials}</b></span>')
+        else:
+            out.append(f'<span class="mono"><b>{initials}</b></span>')
+    if len(partners) > PARTNER_LOGO_STACK:
+        out.append(f'<span class="mono"><b>+{len(partners) - PARTNER_LOGO_STACK}</b></span>')
+    return f'<span class="pcta-logos" aria-hidden="true">{"".join(out)}</span>'
+
+
+def partner_card(p, rel):
+    """One card on /partners/: logo (or initials), type, name, who it's for, what it carries."""
+    label, _, cta = PARTNER_TYPES.get(p.get("type", ""), ("Partner", "More partners", "Visit"))
+    src = partner_logo_src(p, rel)
+    initials = esc(partner_initials(p["name"]))
+    if src:
+        logo_html = (f'<div class="pcard-logo"><img src="{esc(src)}" alt="" loading="lazy" '
+                     f'onerror="this.parentNode.classList.add(\'mono\');this.remove()"><span>{initials}</span></div>')
+    else:
+        logo_html = f'<div class="pcard-logo mono"><span>{initials}</span></div>'
+    covers = list(p.get("categories", [])) + list(p.get("topics", [])) + list(p.get("sports", []))
+    cats = "".join(f"<li>{esc(c)}</li>" for c in covers)
+    return f"""<article class="pcard">
+  <div class="pcard-top">{logo_html}<div><p class="pcard-type">{esc(label)}</p><h3><a href="{esc(p['url'])}" target="_blank" rel="noopener">{esc(p['name'])}</a></h3></div></div>
+  <p class="pcard-desc">{esc(p.get('description', ''))}</p>
+  {f'<ul class="pcard-cats" aria-label="Categories it carries">{cats}</ul>' if cats else ''}
+  <span class="pcard-link" aria-hidden="true">{esc(cta)} &rarr;</span>
+</article>"""
+
+
+def partner_join_card(join_href):
+    return f"""<a class="pcard pcard-join" href="{esc(join_href)}">
+  <p class="pcard-type">Free to join</p>
+  <h3>Your newsletter, podcast or community here</h3>
+  <p class="pcard-desc">Pick your categories and get a ready-made section of sports business news for your readers.</p>
+  <span class="pcard-link">Become a partner &rarr;</span>
+</a>"""
+
+
+def partner_network_html(partners, rel, join_href):
+    """The partner cards. Grouped by type once PARTNER_SECTIONS_AT or more partners are listed."""
+    if not partners:
+        return '<p class="muted">Our first partners are joining this month. Join now and you\'ll be listed here from the start.</p>'
+    if len(partners) < PARTNER_SECTIONS_AT:
+        cards = "".join(partner_card(p, rel) for p in partners) + partner_join_card(join_href)
+        return f'<div class="pcards">{cards}</div>'
+    order = []
+    groups = {}
+    for p in partners:
+        g = PARTNER_TYPES.get(p.get("type", ""), (None, "More partners", None))[1]
+        if g not in groups:
+            groups[g] = []
+            order.append(g)
+        groups[g].append(p)
+    wanted = [t[1] for t in PARTNER_TYPES.values()] + ["More partners"]
+    order.sort(key=lambda g: wanted.index(g) if g in wanted else len(wanted))
+    out = []
+    for i, g in enumerate(order):
+        cards = "".join(partner_card(p, rel) for p in groups[g])
+        if i == len(order) - 1:
+            cards += partner_join_card(join_href)
+        out.append(f'<div class="pnet-group"><h3 class="pnet-group-h">{esc(g)} <span>{len(groups[g])}</span></h3><div class="pcards">{cards}</div></div>')
+    return "".join(out)
 
 
 def build_partners_page(cfg, partners=()):
@@ -1159,22 +1501,20 @@ def build_partners_page(cfg, partners=()):
     ]
     fmt_html = "".join(f'<div class="feature"><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for h, t in formats)
     rules = [
-        "Every item is labeled as a press release.",
-        "Keep the text, media contact and link back.",
-        "Skip any release, any time, for any reason.",
-        "No cost, no minimums, no contract.",
+        ("tag", "Always labeled", "Every item is labeled as a press release."),
+        ("link", "Credit stays intact", "Keep the text, media contact and link back."),
+        ("skip", "You choose what runs", "Skip any release, any time, for any reason."),
+        ("check", "Free, no strings", "No cost, no minimums, no contract."),
     ]
-    rules_html = "".join(f"<li>{esc(r)}</li>" for r in rules)
+    rules_html = "".join(f'<li class="rule"><span class="rule-icon" aria-hidden="true">{RULE_ICONS[i]}</span>'
+                         f'<h3>{esc(h)}</h3><p>{esc(t)}</p></li>' for i, h, t in rules)
     partners = [p for p in partners if p.get("listed")]
-    if partners:
-        plist = "".join(
-            f'<li><a href="{esc(p["url"])}" target="_blank" rel="noopener"><b>{esc(p["name"])}</b></a>'
-            + (f'<br><span class="muted">{esc(p.get("description", ""))}</span>' if p.get("description") else "")
-            + "</li>" for p in partners)
-        partner_block = f'<ul class="partner-list">{plist}</ul>'
-    else:
-        partner_block = '<p class="muted">Our first partners are joining this month. Join now and you\'ll be listed here from the start.</p>'
     mail = f"{rel}partners/join/index.html"
+    network = partner_network_html(partners, rel, mail)
+    n = len(partners)
+    count = f'<span class="pnet-count">{n} partner{"s" if n != 1 else ""}</span>' if partners else ""
+    proof = (f'<div class="pcta-proof">{partner_logo_stack(partners, rel)}'
+             f'<span>Join {n} partner{"s" if n != 1 else ""} already in the network</span></div>') if partners else ""
     body = f"""
 <section class="hero">
   <div class="wrap">
@@ -1186,14 +1526,22 @@ def build_partners_page(cfg, partners=()):
   </div>
 </section>
 
-<section class="section">
+<section class="section pnet">
+  <div class="wrap">
+    <div class="section-head"><h2>The partner network</h2>{count}</div>
+    <p class="section-intro pnet-intro">Newsletters, podcasts and communities that bring Asset Arena Wire news to their readers, each in the categories they choose.</p>
+    {network}
+  </div>
+</section>
+
+<section class="section alt">
   <div class="wrap">
     <div class="section-head"><h2>What you get</h2></div>
     <div class="features">{feat_html}</div>
   </div>
 </section>
 
-<section class="section alt">
+<section class="section">
   <div class="wrap">
     <div class="section-head"><h2>Pick your categories</h2></div>
     <div class="chips">{cats}</div>
@@ -1202,21 +1550,25 @@ def build_partners_page(cfg, partners=()):
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap founding-grid">
-    <div>
-      <h2 class="form-h">The ground rules</h2>
-      <ul class="notes">{rules_html}</ul>
-    </div>
-    <div>
-      <h2 class="form-h">Our partners</h2>
-      {partner_block}
-    </div>
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head"><h2>The ground rules</h2></div>
+    <ul class="rules">{rules_html}</ul>
   </div>
 </section>
 
-<section class="cta-band">
-  <div class="wrap"><h2>Join the partner network</h2><a class="btn btn-accent" href="{esc(mail)}">Join as a partner</a></div>
+<section class="section pcta-section">
+  <div class="wrap">
+    <div class="pcta">
+      <div class="pcta-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Free to join</p>
+        <h2>Join the partner network</h2>
+        <p class="pcta-lede">Pick your categories and we'll set up a ready-made section of sports business news for your readers. Free, no contract.</p>
+        {proof}
+      </div>
+      <div class="pcta-go"><a class="btn btn-accent btn-lg" href="{esc(mail)}">Join as a partner</a></div>
+    </div>
+  </div>
 </section>"""
     return page(cfg, title="Become a partner", description="Free, ready-made sports business news for your newsletter or community, filtered to your categories.",
                 rel=rel, body=body, path="partners/")
@@ -1405,6 +1757,10 @@ SECTION_JS = r"""
     setTimeout(() => { btn.textContent = was; }, 1600);
   }
   function say(text) { $('copy-status').textContent = text; }
+  // Tells release reports which releases this partner picked for an issue.
+  function logCopy(items) {
+    if (window.aawHit) window.aawHit({kind: 'copy', partner: D.partner, releases: items.map((it) => it.slug).join(' ')});
+  }
 
   $('mine').innerHTML = all.map((it, i) => (it.other ? '' : row(it, i))).join('') ||
     '<li class="pick-empty">No releases in your categories yet. Your first section starts with the first one.</li>';
@@ -1423,14 +1779,22 @@ SECTION_JS = r"""
     const t = e.target.closest ? e.target.closest('button') : null;
     if (!t) return;
     if (t.hasAttribute('data-link')) {
-      flash(t, await copyText(all[+t.getAttribute('data-link')].url));
+      const it = all[+t.getAttribute('data-link')];
+      const ok = await copyText(it.url);
+      flash(t, ok);
+      if (ok) logCopy([it]);
     } else if (t.hasAttribute('data-copy')) {
       flash(t, await copyText($(t.getAttribute('data-copy')).textContent));
     } else if (t.id === 'copy-section') {
       const items = chosen();
-      say(await copyRich(richHTML(items), plainText(items)) ? 'Section copied. Paste it into your post.' : 'Copy did not work in this browser. Select the preview and copy it instead.');
+      const ok = await copyRich(richHTML(items), plainText(items));
+      say(ok ? 'Section copied. Paste it into your post.' : 'Copy did not work in this browser. Select the preview and copy it instead.');
+      if (ok) logCopy(items);
     } else if (t.id === 'copy-html') {
-      say(await copyText(emailHTML(chosen())) ? 'HTML copied. Paste it into an HTML block.' : 'Copy did not work in this browser.');
+      const items = chosen();
+      const ok = await copyText(emailHTML(items));
+      say(ok ? 'HTML copied. Paste it into an HTML block.' : 'Copy did not work in this browser.');
+      if (ok) logCopy(items);
     }
   });
 })();
@@ -1460,6 +1824,7 @@ def section_item(cfg, r, utm):
         "sub": plain(r.get("subheadline", "")),
         "category": r["category"],
         "org": r["organization"]["name"],
+        "slug": r["slug"],
         "url": f"{base}/news/{r['slug']}/?{utm}",
     }
 
@@ -1480,6 +1845,7 @@ def build_partner_section(cfg, p, releases):
     feed_url = f"{base}/p/{p['code']}/feed.xml"
     data = {
         "title": title, "note": note, "wire": f"{base}/?{utm}", "style": p.get("style", "full"), "cadence": cadence,
+        "partner": p["id"],
         "mine": [section_item(cfg, r, utm) for r in mine],
         "others": [section_item(cfg, r, utm) for r in others],
     }
@@ -1539,7 +1905,8 @@ def build_partner_section(cfg, p, releases):
 <script type="application/json" id="section-data">{data_json}</script>
 <script>{SECTION_JS}</script>"""
     return page(cfg, title=f"{p['name']}: your Asset Arena Wire section", description=f"Asset Arena Wire press releases for {p['name']}.",
-                rel=rel, body=body, path=f"p/{p['code']}/", extra_head='<meta name="robots" content="noindex, nofollow">')
+                rel=rel, body=body, path=f"p/{p['code']}/", extra_head='<meta name="robots" content="noindex, nofollow">',
+                tail=track_script(cfg, {"kind": "partner"}))
 
 
 def load_terms():
@@ -1598,8 +1965,21 @@ def build_sitemap(cfg, releases):
 
 # ---------------------------------------------------------------- main
 
+INDEX_HREF = re.compile(r'href="([^"]*?)index\.html([?#][^"]*)?"')
+
+
+def clean_href(m):
+    """href="partners/index.html" -> href="partners/", so Google only sees one URL per page."""
+    prefix, frag = m.group(1), m.group(2) or ""
+    if prefix and not prefix.endswith("/"):
+        return m.group(0)
+    return f'href="{prefix or "./"}{frag}"'
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".html":
+        text = INDEX_HREF.sub(clean_href, text)
     path.write_text(text, encoding="utf-8")
 
 
@@ -1668,6 +2048,7 @@ def main(argv):
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
     write(OUT / "welcome" / "index.html", build_welcome_page(cfg))
+    write(OUT / "setup" / "index.html", build_setup_page(cfg))
     write(OUT / "partners" / "index.html", build_partners_page(cfg, partners))
     write(OUT / "partners" / "join" / "index.html", build_partner_join(cfg))
     write(OUT / "sitemap.xml", build_sitemap(cfg, releases))

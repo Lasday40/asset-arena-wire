@@ -18,9 +18,12 @@ A company submits on /submit/. The Apps Script adds a row to the "Asset Arena Wi
    - `topics`: themes that cut across categories, from the `topics` list in `config.json` (AI, College, Women's sports). Add a new sport or topic to `config.json` the first time a release needs it.
    - `tags`: free keywords that ride along in the feeds, for example `["seed round"]`.
    - Image: if the Image column has a Drive link, save the file to `releases/images/` and add the `image` block (see README).
-5. Commit on a branch named `draft-<slug>`, open a pull request titled "Draft: <headline>", and merge it. Drafts never appear in lists, feeds or the sitemap. They only build to `https://assetarenawire.com/preview/<preview_token>/`, which is marked noindex.
+5. Commit on a branch named `draft-<slug>`, open a pull request titled "Draft: <headline>", and merge it, in the same session that drafted it. Drafts never appear in lists, feeds or the sitemap. They only build to `https://assetarenawire.com/preview/<preview_token>/`, which is marked noindex. A draft that is not merged exists only in that session and is lost when it ends.
+6. Wait about a minute for the deploy, then open the preview link and check the release shows (not "Page not found"). Use a browser: WebFetch can't read preview pages because they are blocked to crawlers.
 
 ## 3. Send the preview for approval
+Only send a preview link you opened yourself in step 2.6. The script prints the link before the page exists, so a link from the script alone can be a 404 (this happened with Tampa Bay Treasure's courtside release on 12/20).
+
 Email the media contact from the wire inbox (or David's), with the preview link:
 
 > Hi [name], your release is ready for review: [preview link]
