@@ -26,6 +26,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-23, Maayan's Claude (partner reach: 11 partners, over 270,000)
+- Updated `docs/DISTRIBUTION.md` at Maayan's request: 11 partners signed in under three weeks (Dec 5 to Dec 21) and over 270,000 combined partner reach, up from 6 partners and over 240,000 on Dec 15. Quote the new numbers and ready reply from now on.
+- The total hadn't moved because the five partners who joined after Dec 15 had no number in Attio. Filled in `audience_count` and `audience_detail` on the Attio Partners entries for Extra Points, PEAK, Freestyle Trampoline and Duets, from the partner form and the Partner Targets research. Sports Geek has no number yet (ask Sean), and Leadout stays at 0 until its newsletter launches.
+- Merged main into this branch so the pull request can merge again.
+
 ### 2026-12-22, Maayan's Claude (Fast Flag League published)
 - Doug paid the $199 single release in Stripe at 3:40pm Israel time (headline entered at checkout). Published at https://assetarenawire.com/news/fast-flag-league-opens-team-ownership-for-us-expansion-following-14-inquiries/ after his edits (Dec 31 deadline, new phone, Request for Qualifications, new headline, entry price line removed).
 - Submissions sheet row still needs Status Published, Paid, Paid on 12/22 and the URL (Maayan's account can only view the sheet).

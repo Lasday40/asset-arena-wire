@@ -4,11 +4,11 @@ What we tell people who ask where releases run, who they reach or how many subsc
 
 This repo is public, so only the numbers we say to buyers live here. Each partner's own audience number lives in Attio, on its entry in the Partners list (`wire_partners`): `audience_count` is the low end used in the total, and `audience_detail` says who the audience is, the figure as given and where it came from. Read it there, never copy it here.
 
-## Current numbers (as of 2026-12-15)
+## Current numbers (as of 2026-12-23)
 
-- Partners signed: 6, all in the first 10 days of partner outreach (Dec 5 to Dec 14).
-- Combined partner reach: over 240,000 followers. The sum of `audience_count` across every Partners entry that has said yes, rounded down.
-- Founders' LinkedIn: over 100,000 followers combined (David about 60,000, Maayan about 55,000). Founding member news is shared on both.
+- Partners signed: 11 in under three weeks of partner outreach (Dec 5 to Dec 21). The first 6 came in the first 10 days.
+- Combined partner reach: over 270,000 followers. The sum of `audience_count` across every Partners entry that has said yes, rounded down. A partner with no number yet counts as 0 until it shares one.
+- Founders' LinkedIn (as of Dec 15): over 100,000 followers combined (David about 60,000, Maayan about 55,000). Founding member news is shared on both.
 
 ## Rules
 
@@ -19,7 +19,7 @@ This repo is public, so only the numbers we say to buyers live here. Each partne
 
 ## Ready reply
 
-Every release gets its own page with a permanent link, and it's listed on the Asset Arena Wire homepage, its category page and our RSS feed. It's also shared with the partners in our network that cover its category. We signed our first six partners in our first 10 days, including Suits & Hoodies with DJ Johnson, Youth Sports Business Report and Rob Thompson Live, and together our partner newsletters, podcasts and media sites reach over 240,000 followers.
+Every release gets its own page with a permanent link, and it's listed on the Asset Arena Wire homepage, its category page and our RSS feed. It's also shared with the partners in our network that cover its category. We've signed 11 partners in under three weeks, including Suits & Hoodies with DJ Johnson, Youth Sports Business Report and Rob Thompson Live, and together our partner newsletters, podcasts and media sites reach over 270,000 followers.
 
 For founding members, we also share your news with David's and my LinkedIn networks, which together have over 100,000 followers, and you get a report after every release showing where it ran.
 
@@ -29,7 +29,7 @@ For founding members, we also share your news with David's and my LinkedIn netwo
 
 For "who is the audience?", not just "how many?":
 
-- Partner audiences: youth sports parents and the people running youth sports businesses; sports innovation, athlete founders and investors; college athletic departments and sports tech buyers; early-stage sports founders and investors; sports and health tech startups, clubs and investors.
+- Partner audiences: youth sports parents and the people running youth sports businesses; sports innovation, athlete founders and investors; college athletic departments and sports tech buyers; early-stage sports founders and investors; sports and health tech startups, clubs and investors; college sports administrators, athletics leaders and their staff; the sports tech and innovation community around a yearly conference; founders in sports and creator tech and the investors who fit them; an acrobatics community.
 - Founders' LinkedIn: top job titles, industries, seniority and locations still to add, from each founder's LinkedIn follower analytics (open item in `docs/HANDOFF.md`).
 
 ## Keeping it current
