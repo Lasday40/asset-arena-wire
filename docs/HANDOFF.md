@@ -24,6 +24,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-27, Maayan's Claude (automatic previews and publishing)
+- Sent Marquee's preview to Dror (David cc'd). Waiting on "Approved".
+- New: apps-script/Outbox.gs plus a private Outbox sheet, and an hourly scheduled task on Maayan's account that drafts submissions, sends previews, publishes on "Approved" and sends the live link. For David's Claude: please don't draft, send or publish releases by hand without checking the Outbox first. The script still needs to be installed on the wire inbox.
+
 ### 2026-12-27, Maayan's Claude (Marquee D.C. United preview)
 - Drafted Marquee's D.C. United release (Dror approved featuring it 12/24). Preview goes to Dror for approval; founding member, so no payment. Still draft, not published.
 
