@@ -1,0 +1,43 @@
+{
+  "slug": "dc-united-names-marquee-its-official-intelligence-layer",
+  "status": "draft",
+  "preview_token": "3ae7d4869d1565106ecf9df6",
+  "date": "2026-12-27",
+  "category": "Teams & Leagues",
+  "more_categories": [
+    "Sports Tech"
+  ],
+  "sports": [
+    "Soccer"
+  ],
+  "topics": [
+    "AI"
+  ],
+  "organization": {
+    "name": "Marquee",
+    "url": "https://themarquee.ai"
+  },
+  "founding_member": true,
+  "headline": "D.C. United Names Marquee Its Official Intelligence Layer",
+  "body": [
+    "D.C. United has named Marquee the club's official intelligence layer.",
+    "Marquee will support D.C. United's soccer operations team across recruitment and tactical intelligence: talent identification, roster building, and pre-match, post-match and set-piece analysis.",
+    "The Marquee platform combines the club's own data with analysis of event, physical and off-the-ball data across over 100 competitions, and filters all of it through D.C. United's sporting DNA. At its heart is Marq, Marquee's AI. Built on a pipeline of 26 machine learning models, Marq returns soccer-ready answers in seconds, each one traceable to its source and shown with a confidence level.",
+    "Across the platform, Opportunity Radar automatically alerts D.C. United's staff to opportunities ahead of the market. They can also read any player in depth through Player 360 and Marquee's proprietary xFit (Expected Club Fit) score, and prepare for every opponent in Match Hub.",
+    "“We are always looking for ways to strengthen our sporting operations and leverage new tools and insights to support our decision-making. This partnership will provide additional resources to support our approach to recruitment, preparation and continued team development. We look forward to working together,” said D.C. United.",
+    "“D.C. United knows exactly what it wants from its data: speed, depth and answers it can stand behind,” said Dean Bracha, CEO of Marquee. “The club put Marquee to work on its biggest calls straight away. That is the standard we built Marquee for. From here, D.C. United goes into every transfer window and every match with the full Marquee platform behind its decisions.”",
+    "Welcome to Marquee, D.C. United.",
+    "The announcement was first published by Marquee on [December 17, 2026](https://themarquee.ai/news/dc-united-partnership)."
+  ],
+  "about": [
+    {
+      "name": "Marquee",
+      "text": "Marquee turns soccer data into decision-ready insights in seconds, unifying external and internal data and filtering it through each club's sporting DNA. Professional clubs use Marquee for recruitment, squad planning and analytics. Learn more at [themarquee.ai](https://themarquee.ai)."
+    }
+  ],
+  "contact": {
+    "name": "Marquee",
+    "organization": "themarquee.ai"
+  },
+  "tags": []
+}
