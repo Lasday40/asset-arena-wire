@@ -1,8 +1,8 @@
 {
   "slug": "dc-united-names-marquee-its-official-intelligence-layer",
-  "status": "draft",
+  "status": "published",
   "preview_token": "3ae7d4869d1565106ecf9df6",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "category": "Teams & Leagues",
   "more_categories": [
     "Sports Tech"
@@ -39,5 +39,10 @@
     "name": "Marquee",
     "organization": "themarquee.ai"
   },
-  "tags": []
+  "tags": [],
+  "image": {
+    "src": "images/2026-12-28-dc-united-marquee.jpg",
+    "alt": "D.C. United and Marquee logos",
+    "caption": "Graphic courtesy of Marquee"
+  }
 }
