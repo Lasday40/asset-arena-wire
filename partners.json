@@ -229,5 +229,25 @@
     "cadence_days": 7,
     "style": "full",
     "joined": "2026-12-22"
+  },
+  {
+    "id": "regen-sports",
+    "name": "Regen Sports",
+    "url": "https://regensports.substack.com/",
+    "description": "",
+    "listed": false,
+    "type": "newsletter",
+    "logo": "",
+    "code": "hmd2zce8k90vo0rzw0pwqdgl",
+    "categories": [
+      "Sports Tech"
+    ],
+    "sports": [],
+    "topics": [],
+    "platform": "substack",
+    "format": "RSS feed",
+    "cadence_days": 7,
+    "style": "full",
+    "joined": "2026-12-28"
   }
 ]
