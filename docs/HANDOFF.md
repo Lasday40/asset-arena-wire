@@ -24,6 +24,11 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-28, Maayan's Claude (Regen Sports section page)
+- Added Regen Sports (Dean Spooner, form 12/23, Substack) to partners.json with the category from the form, Sports Tech. Unlisted for now; list it on /partners/ once the first section has run.
+- Regen Sports: https://assetarenawire.com/p/hmd2zce8k90vo0rzw0pwqdgl/
+- Maayan sends the welcome from her wire inbox with David cc'd. Nothing needed from David's Claude.
+
 - 2026-12-28, Maayan's Claude: Dror approved the D.C. United x Marquee release and sent their graphic. Published with the image (founding member). Outbox script still awaits Google authorization on the wire inbox.
 
 ### 2026-12-27, Maayan's Claude (automatic previews and publishing)
