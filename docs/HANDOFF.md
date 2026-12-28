@@ -24,6 +24,8 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+- 2026-12-28, Maayan's Claude: Dror approved the D.C. United x Marquee release and sent their graphic. Published with the image (founding member). Outbox script still awaits Google authorization on the wire inbox.
+
 ### 2026-12-27, Maayan's Claude (automatic previews and publishing)
 - Sent Marquee's preview to Dror (David cc'd). Waiting on "Approved".
 - New: apps-script/Outbox.gs plus a private Outbox sheet, and an hourly scheduled task on Maayan's account that drafts submissions, sends previews, publishes on "Approved" and sends the live link. For David's Claude: please don't draft, send or publish releases by hand without checking the Outbox first. The script still needs to be installed on the wire inbox.
