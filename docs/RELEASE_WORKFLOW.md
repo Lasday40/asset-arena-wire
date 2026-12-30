@@ -38,6 +38,7 @@ Set the sheet Status to "Approved" only once they say yes.
 4. Check the live page at `https://assetarenawire.com/news/<slug>/`.
 5. Update the sheet row: Status "Published", Published URL, Paid on (if paid).
 6. Send the company the live link, the feeds it went into (every category, sport and topic it carries), and a note that partners can pick it up.
+7. Single releases only: in that same email, offer the founding upgrade. If they join as a Founding Member within 30 days of the publish date, the $199 comes off their first year (founding terms, section 9, https://assetarenawire.com/terms/). Give the exact last day and ask them to reply for their code. When they do, make the code in Stripe: a promotion code on the coupon `WIRESINGLE199` ($199 off once, founding product only), named after the company plus 199 (for example `FASTFLAG199`), max 1 redemption, expiring at the end of day 30 after the publish date, with metadata `company` and `published`. Send it with the founding link (https://buy.stripe.com/fZucN46hx9CffPR7Sn7g403) and note the code on their Attio card, never in this repo. Within those 30 days, also send them the short report founding members get (where it ran, views and clicks), since it's the best case for upgrading.
 
 ## 5. Log it
 Add a line to `docs/HANDOFF.md`: what was drafted, sent for approval or published.

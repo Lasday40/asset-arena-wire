@@ -1,6 +1,6 @@
 {
   "title": "Founding Membership Terms",
-  "updated": "2026-12-04",
+  "updated": "2026-12-30",
   "intro": "These terms apply to the Asset Arena Wire Founding Membership. Paying for a Founding Membership means you agree to them.",
   "sections": [
     {
@@ -36,15 +36,19 @@
       "text": "The Founding Membership is $1,200 a year and renews automatically each year at the same founding price for as long as it stays active. You can cancel anytime before your renewal date by emailing david@assetarenawire.com. If you cancel, the founding price isn't available again."
     },
     {
-      "heading": "9. Refunds",
+      "heading": "9. Starting with a single release",
+      "text": "If you paid $199 for a single release and join as a Founding Member within 30 days of that release being published, we take the $199 off your first year. We'll send you a code to use at checkout. The credit applies once per company, only to the Founding Membership, and only while founding spots are available."
+    },
+    {
+      "heading": "10. Refunds",
       "text": "You can get a full refund within 14 days of payment if no release has been published yet. After your first release is published, payments aren't refundable."
     },
     {
-      "heading": "10. Payments",
+      "heading": "11. Payments",
       "text": "Payments are processed by Maayan Gordon Media LLC on behalf of Asset Arena Wire, and the charge appears on your card statement as ASSET ARENA WIRE."
     },
     {
-      "heading": "11. Changes",
+      "heading": "12. Changes",
       "text": "We may update these terms for future renewals. If we do, we'll email you at least 30 days before your renewal date."
     }
   ]

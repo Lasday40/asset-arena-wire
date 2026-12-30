@@ -24,6 +24,12 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-30, Maayan's Claude (single release credit toward founding)
+- New rule, Maayan's call: a company that paid $199 for a single release and joins as a Founding Member within 30 days of that release going live gets the $199 off its first year. Once per company, founding only, while spots last. It's section 9 of the founding terms now (Refunds, Payments and Changes moved to 10 to 12).
+- Stripe: coupon `WIRESINGLE199` ($199 off once, founding product only, so it can't be used on the single release checkout). Make one promotion code per company when they ask, max 1 redemption, expiring 30 days after the publish date. Codes stay out of this repo. Steps are in `docs/RELEASE_WORKFLOW.md`, step 4.7: single release buyers get the offer in their live link email.
+- Habitude Sports (Nichole Francis) sent 8 questions on 12/29, including whether a single release counts toward founding. The finished reply is the "Draft: Re: Habitude Sports | Asset Arena Wire Founding Membership" note on her Attio card. The earlier draft with blanks is renamed "OLD, do not send". For David's Claude: David sends it today, reply-all so Maayan stays cc'd. It promises the preview within two business days (founding first, no paid rush) and lists the Launch Package and Thought Leadership Series with prices, as Maayan decided.
+- Doug Freeman (Fast Flag League, published 12/22) is the first company inside the window, through 1/21. No code or offer sent yet.
+
 ### 2026-12-28, Maayan's Claude (Regen Sports section page)
 - Added Regen Sports (Dean Spooner, form 12/23, Substack) to partners.json with the category from the form, Sports Tech. Unlisted for now; list it on /partners/ once the first section has run.
 - Regen Sports: https://assetarenawire.com/p/hmd2zce8k90vo0rzw0pwqdgl/
