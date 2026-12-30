@@ -301,3 +301,14 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--accent-dark);mar
 .pcta-go{flex:none}
 @media (max-width:980px){.rules{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.rules{grid-template-columns:1fr}.pcta-section{padding:56px 0 64px}.pcta{padding:36px 24px;border-radius:20px}.pcta-go,.pcta-go .btn{width:100%}}
+
+/* FAQ (/faq/) */
+.faq-group{display:flex;flex-direction:column;gap:10px}
+.faq-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+.faq-item summary{cursor:pointer;list-style:none;font-weight:600;line-height:1.4;padding:15px 32px 15px 0;position:relative}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:2px;top:11px;font:500 22px 'IBM Plex Mono',monospace;color:var(--accent-dark)}
+.faq-item[open] summary::after{content:"\2212"}
+.faq-item summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.faq-item p{margin:0 0 18px;color:var(--muted)}
+.faq-foot{margin-top:36px}

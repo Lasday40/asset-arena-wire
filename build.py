@@ -521,6 +521,7 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
       <a href="{rel}feeds/index.html">RSS feeds and syndication</a>
       <a href="{rel}submit/index.html">Submit a release</a>
       <a href="{esc(subscribe_url(cfg))}" target="_blank" rel="noopener">Subscribe to the newsletter</a>
+      <a href="{rel}faq/index.html">FAQ</a>
       <a href="{rel}terms/index.html">Founding Membership terms</a>
     </div>
   </div>
@@ -1165,7 +1166,7 @@ def build_founding_page(cfg):
     <div>
       <h2 class="form-h">Good to know</h2>
       <ul class="notes">{note_html}</ul>
-      <p class="muted">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>.</p>
+      <p class="muted">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a> and the <a href="{rel}faq/index.html">FAQ</a>.</p>
     </div>
     <div class="plan plan-featured price-card">
       <p class="plan-badge">Founding rate</p>
@@ -1946,11 +1947,57 @@ def build_terms_page(cfg, terms):
                 rel=rel, body=body, path="terms/")
 
 
+def load_faq():
+    path = ROOT / "faq.json"
+    if not path.exists():
+        return None, []
+    faq = json.loads(path.read_text(encoding="utf-8"))
+    errors = []
+    for text in walk_strings(faq):
+        if any(d in text for d in BANNED_DASHES):
+            errors.append("faq.json: contains an em or en dash")
+            break
+    return faq, errors
+
+
+def build_faq_page(cfg, faq):
+    """/faq/: questions grouped by topic, each a closed <details>, plus FAQPage structured data."""
+    rel = "../"
+    email_re = re.compile(r"\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})\b")
+
+    def para(text):
+        return email_re.sub(r'<a href="mailto:\1">\1</a>', inline(text))
+
+    groups, questions = [], []
+    for g in faq["groups"]:
+        items = "".join(
+            f'<details class="faq-item"><summary>{esc(i["q"])}</summary><p>{para(i["a"])}</p></details>'
+            for i in g["items"]
+        )
+        groups.append(f'<h2 class="form-h">{esc(g["heading"])}</h2><div class="faq-group">{items}</div>')
+        questions += [{"@type": "Question", "name": i["q"], "acceptedAnswer": {"@type": "Answer", "text": plain(i["a"])}}
+                      for i in g["items"]]
+    data = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": questions}, ensure_ascii=False)
+    body = f"""
+<section class="section">
+  <div class="wrap narrow faq">
+    <p class="eyebrow dark">FAQ</p>
+    <h1 class="page-title">{esc(faq["title"])}</h1>
+    <p class="section-intro">{para(faq["intro"])}</p>
+    {"".join(groups)}
+    <p class="muted faq-foot">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>, or <a href="{rel}submit/index.html">submit a release</a>.</p>
+  </div>
+</section>"""
+    return page(cfg, title=faq["title"], description=f"How {cfg['site_name']} works: pricing, the Founding Membership, review, timing, distribution and reports.",
+                rel=rel, body=body, path="faq/",
+                extra_head='<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>")
+
+
 def build_sitemap(cfg, releases):
     base = cfg["base_url"].rstrip("/")
     pub = [r for r in releases if r["status"] == "published"]
     latest = max((r["date"] for r in pub), default=None)
-    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/founding/", None), (f"{base}/partners/", None), (f"{base}/partners/join/", None)]
+    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/faq/", None), (f"{base}/founding/", None), (f"{base}/partners/", None), (f"{base}/partners/join/", None)]
     for c in cfg["categories"]:
         urls.append((f"{base}/category/{slugify(c)}/", max((r["date"] for r in pub if c in rel_categories(r)), default=None)))
     for kind in ("sport", "topic"):
@@ -1991,6 +2038,8 @@ def main(argv):
     errors += post_errors
     terms, term_errors = load_terms()
     errors += term_errors
+    faq, faq_errors = load_faq()
+    errors += faq_errors
     partners, partner_errors = load_partners(cfg)
     errors += partner_errors
     if errors:
@@ -2046,6 +2095,8 @@ def main(argv):
     write(OUT / "feeds" / "index.html", build_feeds_page(cfg))
     if terms:
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
+    if faq:
+        write(OUT / "faq" / "index.html", build_faq_page(cfg, faq))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
     write(OUT / "welcome" / "index.html", build_welcome_page(cfg))
     write(OUT / "setup" / "index.html", build_setup_page(cfg))

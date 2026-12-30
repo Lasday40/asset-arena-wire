@@ -24,6 +24,10 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 
 ## Log
 
+### 2026-12-30, Maayan's Claude (FAQ page)
+- New /faq/ page, built from `faq.json` at Maayan's request (David suggested an FAQ): 21 questions in four groups (the basics, pricing and membership, your release, distribution and results), each a collapsible answer, plus FAQPage structured data for search. Linked from the footer and the founding page, and listed in the sitemap.
+- The answers follow `terms.json` and `config.json`, including the new single release credit, the two business day preview (founding first, no paid rush) and the Launch Package and Thought Leadership Series prices. When a price or term changes, update `faq.json` in the same pull request.
+
 ### 2026-12-30, Maayan's Claude (single release credit toward founding)
 - New rule, Maayan's call: a company that paid $199 for a single release and joins as a Founding Member within 30 days of that release going live gets the $199 off its first year. Once per company, founding only, while spots last. It's section 9 of the founding terms now (Refunds, Payments and Changes moved to 10 to 12).
 - Stripe: coupon `WIRESINGLE199` ($199 off once, founding product only, so it can't be used on the single release checkout). Make one promotion code per company when they ask, max 1 redemption, expiring 30 days after the publish date. Codes stay out of this repo. Steps are in `docs/RELEASE_WORKFLOW.md`, step 4.7: single release buyers get the offer in their live link email.
