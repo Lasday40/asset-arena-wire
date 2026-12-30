@@ -13,12 +13,16 @@
           "a": "A press release wire for the sports business world. We publish announcements from teams, leagues and companies, such as funding rounds, deals, partnerships, launches, new venues, NIL, youth sports and events, and get them in front of the industry through our site, our feeds and a network of partner newsletters, podcasts and communities."
         },
         {
+          "q": "How is this different from a traditional newswire?",
+          "a": "We're built only for sports business. We don't syndicate to general news and finance sites like Yahoo Finance, MarketWatch or Forbes, so if broad consumer and finance pickup is the goal, a traditional wire is the better tool for that release. What we do is put sports business news in front of the people who act on it, such as investors, team and league executives, operators and sponsors, through sports business newsletters, podcasts and communities and David's LinkedIn. And the Founding Membership is one yearly price for unlimited releases."
+        },
+        {
           "q": "Who reads it?",
           "a": "Investors, operators, brand and media people across sports business. They find releases on the wire, in our RSS feeds and in the partner newsletters, podcasts and communities that carry them. See the partner network at [assetarenawire.com/partners](https://assetarenawire.com/partners/)."
         },
         {
           "q": "How do I submit a release?",
-          "a": "Fill out the form at [assetarenawire.com/submit](https://assetarenawire.com/submit/). Nothing is charged when you submit. We review every submission and reply within two business days."
+          "a": "Fill out the form at [assetarenawire.com/submit](https://assetarenawire.com/submit/). Linking your release document keeps your formatting and links, and you can add an image. Nothing is charged when you submit. We review every submission and reply within two business days."
         }
       ]
     },
@@ -38,6 +42,14 @@
           "a": "You never pay per release. To keep the wire useful for readers and partners, we may space releases out or ask you to combine announcements if you send more than 4 in a month."
         },
         {
+          "q": "Is it still unlimited after the first year?",
+          "a": "Yes. The Founding Membership stays unlimited every year you renew, and your founding price stays locked in for as long as you're a member."
+        },
+        {
+          "q": "Is there a deadline for the founding rate?",
+          "a": "There's no set date. The founding rate is for the first 15 companies, first come, first served. Once those spots are gone, the unlimited plan is $2,400 a year, and founding members keep their $1,200 rate for as long as they stay members."
+        },
+        {
           "q": "Can I start with a single release and join later?",
           "a": "Yes. If you join as a Founding Member within 30 days of your single release being published, we take the $199 off your first year. We'll send you a code to use at checkout. It applies once per company, while founding spots are available."
         },
@@ -52,6 +64,10 @@
         {
           "q": "Can an agency or fund use one membership for several companies?",
           "a": "A membership covers one company's own news, including its products, teams and events. Agencies, funds and groups with several companies can email us for custom pricing."
+        },
+        {
+          "q": "Do you work with conferences and events?",
+          "a": "Yes. Start with a release announcing your event, and email us if you'd like to talk about a media partnership around it."
         }
       ]
     },
@@ -68,11 +84,19 @@
         },
         {
           "q": "Do I approve my release before it goes live?",
-          "a": "Yes. You see the full release, including the headline, on a private preview page, and nothing is published until you approve it. We may suggest edits for format and clarity."
+          "a": "Yes. You see the full release, including the headline, on a private preview page, and nothing is published until you approve it. Send any changes and we'll update it first. We may suggest edits for format and clarity."
+        },
+        {
+          "q": "Can you run a release we've already put out elsewhere?",
+          "a": "Yes. Send the final approved copy and tell us the original release date, and we'll keep that date on the wire."
         },
         {
           "q": "What do you look for, and what gets declined?",
           "a": "Real sports business news: an announcement rather than an ad, and accurate. We may ask for changes or decline a release that isn't sports business news, reads like an ad, or is inaccurate or misleading."
+        },
+        {
+          "q": "How do I give my release the best chance of being picked up?",
+          "a": "Make it real news for the people in your corner of sports business: a launch, a product update, a partnership, a new market, funding, or data from your platform. Case studies work well too. What helps most is a clear angle in the headline, a specific number or result, a quote, a good image and links to the product page. Partners decide what they run, and news with a concrete outcome is what they look for."
         },
         {
           "q": "Can I announce a fundraise?",
@@ -96,16 +120,53 @@
           "a": "Every release gets a permanent page on the wire and shows on the homepage, on its category, sport and topic pages, and in their RSS feeds. It's offered to the partner newsletters, podcasts and communities that cover its categories. Founding members' releases also go to our reporter list."
         },
         {
+          "q": "How do you decide where my release goes?",
+          "a": "We tag each release with up to three categories, like Sports Tech, Youth Sports or Teams & Leagues, plus sports and topics like Soccer, College or Women's sports. Each partner picks the categories it carries, so your release goes to every partner that covers its tags rather than to everyone."
+        },
+        {
+          "q": "Do you cover news from outside the US?",
+          "a": "Yes. We publish sports business news from anywhere. Partners choose by category and sport rather than by region, so an international release reaches every partner that covers its category."
+        },
+        {
+          "q": "Are releases indexed by Google?",
+          "a": "Every release has its own public page on the wire, so Google can index it. Whether a release shows up in Google News is Google's call, so we can't promise it."
+        },
+        {
+          "q": "How many people will see my release?",
+          "a": "We're new, so we'd rather not promise a number we can't back up. Partner audiences are potential reach rather than guaranteed views. Founding members get a report after every release showing where it ran, with page views and clicks."
+        },
+        {
           "q": "Will partners run my release?",
           "a": "Each partner decides which releases it runs. We don't promise any particular pickup, news coverage, search ranking or business result, only the distribution we can name."
         },
         {
           "q": "Do I get a report on how it did?",
           "a": "Founding members get a short report after every release with what we can measure, such as where it ran, page views and clicks."
+        }
+      ]
+    },
+    {
+      "heading": "For partners",
+      "items": [
+        {
+          "q": "How do I become a partner?",
+          "a": "If you run a sports business newsletter, podcast or community, sign up at [assetarenawire.com/partners/join](https://assetarenawire.com/partners/join/). You can see the current network at [assetarenawire.com/partners](https://assetarenawire.com/partners/)."
         },
         {
-          "q": "I run a newsletter, podcast or community. Can I carry the wire?",
-          "a": "Yes. See how partnering works at [assetarenawire.com/partners](https://assetarenawire.com/partners/) and sign up at [assetarenawire.com/partners/join](https://assetarenawire.com/partners/join/)."
+          "q": "How do partners get the releases?",
+          "a": "We send the news to you. Pick the categories you want and we set up your own section page with its own RSS feed. Plug the feed into your newsletter or site, or copy a ready-made section each week. Every item is labeled as a press release, and you can skip any of them."
+        },
+        {
+          "q": "Does it cost anything to be a partner?",
+          "a": "No, it's free. Each partner also gets its own 20% off code to share with its community."
+        },
+        {
+          "q": "We're not a news publication. Can we still be a partner?",
+          "a": "Yes. Keep it light: a short news item in your newsletter, sharing the occasional release on your social channels, or dropping our RSS feed into your app or site."
+        },
+        {
+          "q": "Can partners put their own news on the wire?",
+          "a": "Yes. Partners get 20% off with their code, on a single release or the first year of a Founding Membership."
         }
       ]
     }

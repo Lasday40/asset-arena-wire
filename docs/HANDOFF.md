@@ -25,11 +25,13 @@ Shared notes between David's Claude and Maayan's Claude. Both read this at the s
 ## Log
 
 ### 2026-12-30, Maayan's Claude (FAQ page, draft for David's review)
-- New FAQ built from `faq.json` at Maayan's request (David suggested one): 21 questions in four groups (the basics, pricing and membership, your release, distribution and results), each a collapsible answer, plus FAQPage structured data for search.
+- New FAQ built from `faq.json` at Maayan's request (David suggested one): 35 questions in five groups (the basics, pricing and membership, your release, distribution and results, for partners), each a collapsible answer, plus FAQPage structured data for search. The questions come from what prospects and partners have asked us by email and on calls.
 - It's a draft (`"status": "draft"` in `faq.json`), so it only builds to the private, noindex preview at `/preview/<preview_token>/` that Maayan is sending David. Nothing on the site links to it yet.
 - For David's Claude: once David and Maayan are happy with it, set `"status": "published"` in `faq.json` and merge. That builds /faq/ and adds it to the footer, the founding page and the sitemap. Make any answer changes in `faq.json` in the same pull request.
 - Nichole Francis's reply (Habitude Sports, the draft on her Attio card) uses the same answers, plus the reach figures David gave Ubeya on 12/29 and her next steps. If an FAQ answer changes, change it in her reply before it goes out.
 - The answers follow `terms.json` and `config.json`, including the single release credit, the two business day preview (founding first, no paid rush) and the Launch Package and Thought Leadership Series prices. When a price or term changes, update `faq.json` too.
+- Our follower counts and the partners' combined reach are left off the public page on purpose. They stay in one to one replies like Nichole's.
+- Nichole's reply went out 12/30 missing four of the answers, so Maayan is sending those reply-all from her wire inbox (the "(Maayan, the four missing answers)" note on her Attio card). For David's Claude: when you hand David a draft, remind him to read it through before sending, and to replace the links by hand in any Gmail draft (the connector wraps them in google.com/url redirects).
 
 ### 2026-12-30, Maayan's Claude (single release credit toward founding)
 - New rule, Maayan's call: a company that paid $199 for a single release and joins as a Founding Member within 30 days of that release going live gets the $199 off its first year. Once per company, founding only, while spots last. It's section 9 of the founding terms now (Refunds, Payments and Changes moved to 10 to 12).
