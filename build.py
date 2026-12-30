@@ -40,6 +40,7 @@ STATUSES = {"published", "draft"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PREVIEW_RE = re.compile(r"^[a-z0-9]{16,64}$")
 PREVIEWS = []  # drafts with a preview_token, built to unlisted /preview/<token>/ pages
+FAQ_LIVE = False  # set in main(): True once faq.json has status "published"
 BANNED_DASHES = ("\u2013", "\u2014")  # en dash, em dash: house style forbids both
 MAX_MORE_CATEGORIES = 2
 PARTNERS_FILE = ROOT / "partners.json"
@@ -469,6 +470,7 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
     og_image = og_image or cfg["base_url"].rstrip("/") + "/assets/asset-arena-wire-icon.png"
     card = "summary_large_image" if "/images/" in og_image else "summary"
     full_title = f"{title} | {cfg['site_name']}" if title != cfg["site_name"] else f"{cfg['site_name']} | {cfg['tagline']}"
+    faq_link = f'<a href="{rel}faq/index.html">FAQ</a>\n      ' if FAQ_LIVE else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -521,8 +523,7 @@ def page(cfg, *, title, description, rel, body, path, og_type="website", extra_h
       <a href="{rel}feeds/index.html">RSS feeds and syndication</a>
       <a href="{rel}submit/index.html">Submit a release</a>
       <a href="{esc(subscribe_url(cfg))}" target="_blank" rel="noopener">Subscribe to the newsletter</a>
-      <a href="{rel}faq/index.html">FAQ</a>
-      <a href="{rel}terms/index.html">Founding Membership terms</a>
+      {faq_link}<a href="{rel}terms/index.html">Founding Membership terms</a>
     </div>
   </div>
   <div class="wrap fine">Releases are supplied by the organizations named in them and reviewed before publishing. &copy; {date.today().year} Asset Arena.</div>
@@ -1143,6 +1144,7 @@ def build_founding_page(cfg):
         "Full refund within 14 days if nothing has been published yet.",
     ]
     note_html = "".join(f"<li>{esc(n)}</li>" for n in notes)
+    faq_note = f' and the <a href="{rel}faq/index.html">FAQ</a>' if FAQ_LIVE else ""
     body = f"""
 <section class="hero">
   <div class="wrap">
@@ -1166,7 +1168,7 @@ def build_founding_page(cfg):
     <div>
       <h2 class="form-h">Good to know</h2>
       <ul class="notes">{note_html}</ul>
-      <p class="muted">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a> and the <a href="{rel}faq/index.html">FAQ</a>.</p>
+      <p class="muted">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>{faq_note}.</p>
     </div>
     <div class="plan plan-featured price-card">
       <p class="plan-badge">Founding rate</p>
@@ -1957,12 +1959,24 @@ def load_faq():
         if any(d in text for d in BANNED_DASHES):
             errors.append("faq.json: contains an em or en dash")
             break
+    status = faq.get("status", "published")
+    if status not in ("draft", "published"):
+        errors.append('faq.json: status must be "draft" or "published"')
+    token = faq.get("preview_token")
+    if token is not None and not PREVIEW_RE.match(str(token)):
+        errors.append("faq.json: preview_token must be 16 to 64 lowercase letters or digits")
     return faq, errors
 
 
-def build_faq_page(cfg, faq):
-    """/faq/: questions grouped by topic, each a closed <details>, plus FAQPage structured data."""
-    rel = "../"
+def build_faq_page(cfg, faq, preview=False):
+    """/faq/: questions grouped by topic, each a closed <details>, plus FAQPage structured data.
+
+    While faq.json has status "draft", it builds only to the unlisted, noindex /preview/<preview_token>/
+    page for review, with no footer link, founding page link or sitemap entry.
+    """
+    rel = "../../" if preview else "../"
+    banner = ('<p class="draft-banner">Draft preview for review. This page is private and not published yet.</p>'
+              if preview else "")
     email_re = re.compile(r"\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})\b")
 
     def para(text):
@@ -1981,6 +1995,7 @@ def build_faq_page(cfg, faq):
     body = f"""
 <section class="section">
   <div class="wrap narrow faq">
+    {banner}
     <p class="eyebrow dark">FAQ</p>
     <h1 class="page-title">{esc(faq["title"])}</h1>
     <p class="section-intro">{para(faq["intro"])}</p>
@@ -1988,8 +2003,11 @@ def build_faq_page(cfg, faq):
     <p class="muted faq-foot">Read the full <a href="{rel}terms/index.html">Founding Membership terms</a>, or <a href="{rel}submit/index.html">submit a release</a>.</p>
   </div>
 </section>"""
-    return page(cfg, title=faq["title"], description=f"How {cfg['site_name']} works: pricing, the Founding Membership, review, timing, distribution and reports.",
-                rel=rel, body=body, path="faq/",
+    desc = f"How {cfg['site_name']} works: pricing, the Founding Membership, review, timing, distribution and reports."
+    if preview:
+        return page(cfg, title=faq["title"], description=desc, rel=rel, body=body,
+                    path=f"preview/{faq['preview_token']}/", extra_head='<meta name="robots" content="noindex, nofollow">')
+    return page(cfg, title=faq["title"], description=desc, rel=rel, body=body, path="faq/",
                 extra_head='<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>")
 
 
@@ -1997,7 +2015,7 @@ def build_sitemap(cfg, releases):
     base = cfg["base_url"].rstrip("/")
     pub = [r for r in releases if r["status"] == "published"]
     latest = max((r["date"] for r in pub), default=None)
-    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None), (f"{base}/faq/", None), (f"{base}/founding/", None), (f"{base}/partners/", None), (f"{base}/partners/join/", None)]
+    urls = [(f"{base}/", latest), (f"{base}/submit/", None), (f"{base}/feeds/", None), (f"{base}/terms/", None)] + ([(f"{base}/faq/", None)] if FAQ_LIVE else []) + [(f"{base}/founding/", None), (f"{base}/partners/", None), (f"{base}/partners/join/", None)]
     for c in cfg["categories"]:
         urls.append((f"{base}/category/{slugify(c)}/", max((r["date"] for r in pub if c in rel_categories(r)), default=None)))
     for kind in ("sport", "topic"):
@@ -2040,6 +2058,8 @@ def main(argv):
     errors += term_errors
     faq, faq_errors = load_faq()
     errors += faq_errors
+    global FAQ_LIVE
+    FAQ_LIVE = bool(faq) and faq.get("status", "published") == "published"
     partners, partner_errors = load_partners(cfg)
     errors += partner_errors
     if errors:
@@ -2095,8 +2115,10 @@ def main(argv):
     write(OUT / "feeds" / "index.html", build_feeds_page(cfg))
     if terms:
         write(OUT / "terms" / "index.html", build_terms_page(cfg, terms))
-    if faq:
+    if FAQ_LIVE:
         write(OUT / "faq" / "index.html", build_faq_page(cfg, faq))
+    elif faq and faq.get("preview_token"):
+        write(OUT / "preview" / faq["preview_token"] / "index.html", build_faq_page(cfg, faq, preview=True))
     write(OUT / "founding" / "index.html", build_founding_page(cfg))
     write(OUT / "welcome" / "index.html", build_welcome_page(cfg))
     write(OUT / "setup" / "index.html", build_setup_page(cfg))
